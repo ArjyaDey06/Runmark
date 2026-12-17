@@ -67,7 +67,7 @@ When GitHub sends a webhook, Runmark verifies its signature, ignores duplicate d
 - [x] **Milestone 4:** Idempotent GitHub webhooks (`workflow_run`, `workflow_job`) & live `smee.io` ingestion (`/runs`)
 - [x] **Milestone 5:** Redis + ARQ background worker, log slicer, Groq/Ollama investigator, citation verifier (`/incidents`) & Recharts analytics
 - [x] **Milestone 6:** Per-destination notifications (Discord Webhooks + Resend Email)
-- [ ] **Milestone 7:** Final dashboard polish & end-to-end verification
+- [x] **Milestone 7:** Final dashboard polish & end-to-end verification
 
 ---
 

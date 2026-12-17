@@ -4,7 +4,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 import uuid
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -42,7 +42,13 @@ async def list_workflow_runs(
     if conclusion is not None:
         stmt = stmt.where(WorkflowRun.conclusion == conclusion)
 
-    stmt = stmt.order_by(WorkflowRun.created_at.desc()).limit(limit)
+    stmt = stmt.order_by(
+        func.coalesce(
+            WorkflowRun.completed_at,
+            WorkflowRun.started_at,
+            WorkflowRun.created_at,
+        ).desc()
+    ).limit(limit)
     rows = await session.execute(stmt)
 
     return [

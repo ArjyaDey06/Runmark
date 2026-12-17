@@ -28,6 +28,19 @@ function statusTone(
   return "neutral";
 }
 
+function formatTimeAgo(iso: string | null): string {
+  if (!iso) return "";
+  const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+  if (diffSec < 60) return "just now";
+  const mins = Math.floor(diffSec / 60);
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  if (days < 7) return `${days}d ago`;
+  return new Date(iso).toLocaleDateString();
+}
+
 function StatusIcon({
   status,
   conclusion,
@@ -174,6 +187,18 @@ export default function WorkflowRunsPage() {
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
+                    {(run.completed_at || run.started_at || run.created_at) && (
+                      <span
+                        className="font-mono text-[11px] text-[#8c8579] mr-1"
+                        title={new Date(
+                          run.completed_at || run.started_at || run.created_at
+                        ).toLocaleString()}
+                      >
+                        {formatTimeAgo(
+                          run.completed_at || run.started_at || run.created_at
+                        )}
+                      </span>
+                    )}
                     <Link
                       href={`/runs/${run.id}`}
                       className="rounded-md border border-[#ded8cc] bg-white px-3 py-1.5 text-xs font-medium text-[#181715] hover:bg-[#f4f0e8] transition-colors"
