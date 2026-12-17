@@ -25,7 +25,7 @@ import { Input } from "@/components/ui/input";
 const OPERATE_NAV = [
   { href: "/", label: "Overview", icon: LayoutDashboard, ready: true },
   { href: "/runs", label: "Workflow Runs", icon: Activity, ready: true },
-  { href: "/incidents", label: "Incidents", icon: AlertTriangle, ready: false },
+  { href: "/incidents", label: "Incidents", icon: AlertTriangle, ready: true },
 ];
 
 const CONFIGURE_NAV = [
@@ -277,7 +277,7 @@ export default function DashboardLayout({
               </span>
             </div>
             <p className="font-mono text-[10px] text-[#6b655c] truncate">
-              llama-3.3-70b · supabase
+              groq / ollama · supabase
             </p>
           </div>
 

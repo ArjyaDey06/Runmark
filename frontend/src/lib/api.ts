@@ -114,6 +114,40 @@ export interface WorkflowRunDetailOut extends WorkflowRunSummaryOut {
   jobs: WorkflowJobOut[];
 }
 
+export interface IncidentCitationOut {
+  id: string;
+  source_type: string;
+  reference: string;
+  excerpt: string;
+  verified: boolean;
+}
+
+export interface IncidentOut {
+  id: string;
+  workspace_id: string;
+  source_type: string;
+  source_id: string;
+  status: string;
+  category: string | null;
+  summary: string | null;
+  root_cause: string | null;
+  next_action: string | null;
+  confidence: number | null;
+  provider: string | null;
+  model_name: string | null;
+  error_message: string | null;
+  created_at: string;
+  updated_at: string;
+  citations: IncidentCitationOut[];
+}
+
+export interface IncidentListItemOut extends IncidentOut {
+  repository_full_name: string | null;
+  workflow_name: string | null;
+  run_number: number | null;
+  html_url: string | null;
+}
+
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
@@ -288,5 +322,38 @@ export const api = {
     apiRequest<WorkflowRunDetailOut>(
       `/workspaces/${workspaceId}/runs/${runId}`,
       token
+    ),
+
+  listIncidents: (token: string, workspaceId: string) =>
+    apiRequest<IncidentListItemOut[]>(
+      `/workspaces/${workspaceId}/incidents`,
+      token
+    ),
+
+  getIncidentDetail: (
+    token: string,
+    workspaceId: string,
+    incidentId: string
+  ) =>
+    apiRequest<IncidentListItemOut>(
+      `/workspaces/${workspaceId}/incidents/${incidentId}`,
+      token
+    ),
+
+  getRunIncident: (token: string, workspaceId: string, runId: string) =>
+    apiRequest<IncidentOut | null>(
+      `/workspaces/${workspaceId}/runs/${runId}/incident`,
+      token
+    ),
+
+  triggerRunInvestigation: (
+    token: string,
+    workspaceId: string,
+    runId: string
+  ) =>
+    apiRequest<IncidentOut>(
+      `/workspaces/${workspaceId}/runs/${runId}/investigate`,
+      token,
+      { method: "POST" }
     ),
 };

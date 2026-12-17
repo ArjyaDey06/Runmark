@@ -7,9 +7,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.security import verify_github_webhook_signature
-from app.db.models import WebhookDelivery
+from app.db.models import Incident, WebhookDelivery
 from app.db.session import get_db_session
 from app.services import github_webhooks
+from app.workers.queue import enqueue_workflow_investigation
 
 router = APIRouter(prefix="/webhooks", tags=["webhooks"])
 
@@ -75,6 +76,40 @@ async def receive_github_webhook(
         outcome = {"status": "pong"}
     elif x_github_event == "workflow_run":
         outcome = await github_webhooks.handle_workflow_run_event(session, payload)
+        # On failed workflow run, create/reset Incident and enqueue background investigation
+        if (
+            outcome.get("status") == "processed"
+            and outcome.get("conclusion") in ("failure", "timed_out")
+            and outcome.get("workflow_run_id")
+        ):
+            import uuid
+
+            run_uuid = uuid.UUID(outcome["workflow_run_id"])
+            existing_inc = (
+                await session.execute(
+                    select(Incident).where(
+                        Incident.source_type == "github_workflow_run",
+                        Incident.source_id == run_uuid,
+                    )
+                )
+            ).scalar_one_or_none()
+            if existing_inc is None:
+                from app.db.models import WorkflowRun
+
+                wf_run = (
+                    await session.execute(
+                        select(WorkflowRun).where(WorkflowRun.id == run_uuid)
+                    )
+                ).scalar_one()
+                existing_inc = Incident(
+                    workspace_id=wf_run.workspace_id,
+                    source_type="github_workflow_run",
+                    source_id=run_uuid,
+                    status="pending",
+                )
+                session.add(existing_inc)
+                await session.flush()
+            outcome["incident_id"] = str(existing_inc.id)
     elif x_github_event == "workflow_job":
         outcome = await github_webhooks.handle_workflow_job_event(session, payload)
     elif x_github_event == "installation_repositories":
@@ -85,4 +120,10 @@ async def receive_github_webhook(
         outcome = {"status": "ignored", "event": x_github_event}
 
     await session.commit()
+
+    if outcome.get("incident_id"):
+        outcome["enqueued"] = await enqueue_workflow_investigation(
+            outcome["incident_id"]
+        )
+
     return {"delivery_id": x_github_delivery, "event": x_github_event, **outcome}

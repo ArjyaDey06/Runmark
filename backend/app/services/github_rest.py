@@ -15,10 +15,17 @@ ERROR_KEYWORDS = re.compile(
     re.IGNORECASE,
 )
 
+ANSI_ESCAPE_RE = re.compile(r"\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])")
+
+
+def strip_ansi(text: str) -> str:
+    """Remove ANSI color/control escape sequences from raw CI logs."""
+    return ANSI_ESCAPE_RE.sub("", text)
+
 
 def extract_error_windows(raw_log: str, max_lines: int = 120) -> str:
     """Trim large CI logs to numbered error windows + tail so LLM token usage stays bounded."""
-    lines = raw_log.splitlines()
+    lines = strip_ansi(raw_log).splitlines()
     if not lines:
         return "(empty log)"
 

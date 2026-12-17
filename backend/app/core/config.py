@@ -46,6 +46,13 @@ class Settings(BaseSettings):
     github_app_private_key_path: str | None = None
     github_webhook_secret: str | None = None
 
+    # AI Investigator (Groq default, Ollama optional)
+    ai_provider: str = "groq"
+    groq_api_key: str | None = None
+    groq_model: str = "llama-3.1-8b-instant"
+    ollama_base_url: str = "http://localhost:11434"
+    ollama_model: str = "llama3.1:8b"
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _parse_cors_origins(cls, value: str | list[str]) -> list[str]:
