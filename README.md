@@ -1,6 +1,6 @@
 # Runmark
 
-**Runmark** monitors GitHub Actions workflows (and future deployment providers), detects failures in real time, and investigates root causes with **evidence-backed AI explanations** and verbatim log citations.
+**Runmark** watches your GitHub Actions workflows (and future deployment providers), catches failures the moment they happen, and explains **why** they broke — backed by verbatim log citations and concrete fixes.
 
 ---
 
@@ -20,7 +20,7 @@ flowchart LR
     VER["Citation verifier<br/>check verbatim quotes"]
     DB[("Supabase<br/>PostgreSQL")]
     ALERT["Discord & Email<br/>per-destination dedup"]
-    UI["Next.js Dashboard<br/>Runs · Incidents · Stats"]
+    UI["Next.js Console<br/>Runs · Incidents · Charts"]
 
     GH --> WH
     DEP -.-> WH
@@ -31,7 +31,7 @@ flowchart LR
     DB --> UI
 ```
 
-Webhook handlers verify the GitHub signature, deduplicate by `X-GitHub-Delivery`, and persist workflow state immediately. All log downloading, AI investigation, citation verification, and alerting happen asynchronously in an idempotent ARQ worker, so slow APIs or duplicate deliveries never block ingestion.
+When GitHub sends a webhook, Runmark verifies its signature, ignores duplicate deliveries, and saves the run state immediately. Downloading logs, running the AI investigation, verifying citations, and sending alerts all happen asynchronously in a background worker — so slow external APIs or retries never block ingestion.
 
 ---
 
@@ -43,37 +43,39 @@ frontend/   Next.js App Router · TypeScript · Tailwind CSS · Recharts · Fire
 infra/      Supabase PostgreSQL · Redis (docker-compose) · GitHub App · Groq / Ollama
 ```
 
-### Key Architectural Choices
-- **Verified Identity:** Firebase Auth (Google + Email/Password) verified server-side via Google's public certificates — browser-supplied identity is never trusted.
-- **Workspaces & RBAC:** Auto-provisioned Personal Workspace on first sign-in, plus Team Workspaces with `owner`, `admin`, and `member` roles and hashed invite tokens.
-- **GitHub App Integration:** RS256 App JWTs + short-lived installation tokens with per-repository monitoring toggles.
-- **Evidence-Bound AI (No LangChain):** Direct `httpx` calls to Groq (default) or local Ollama, paired with a deterministic citation verifier that rejects ungrounded claims.
-- **Separated Event Ingestion:** GitHub workflow events stay decoupled from future deployment-provider events while sharing the investigation and notification pipeline.
+### Why it’s built this way
+- **Real identity verification:** Firebase Auth (Google + Email/Password) is verified server-side against Google’s public certificates — the backend never trusts user info sent by the browser.
+- **Personal first, team-ready:** Every user gets a Personal Workspace automatically on sign-in, and can create or join Team Workspaces with `owner`, `admin`, and `member` permissions.
+- **Scoped GitHub access:** A GitHub App (RS256 JWT + short-lived installation tokens) lets each workspace choose exactly which repositories to monitor.
+- **Evidence-bound AI (no LangChain):** Direct `httpx` calls to Groq (default) or local Ollama return structured JSON verdicts, and a deterministic Python verifier checks every quoted line against the actual job logs — refusing to guess when evidence is missing.
+- **Built to grow:** GitHub workflow ingestion is kept separate from future deployment-provider events while sharing the same investigation and alerting pipeline.
 
 ---
 
 ## Progress
 
 - [x] **Milestone 1:** FastAPI foundation, Supabase async SQLAlchemy, Alembic (`users`, `workspaces`, `workspace_memberships`, `workspace_invites`)
-- [x] **Milestone 2:** Firebase Auth (Google + Email/Password), Personal Workspace auto-creation, Team RBAC & invites, polished Next.js UI shell
+- [x] **Milestone 2:** Firebase Auth (Google + Email/Password), Personal Workspace auto-creation, Team RBAC & invites
 - [x] **Milestone 3:** GitHub App integration, installation linking, repo sync & monitoring toggles (`/repos`, `/github/callback`)
-- [x] **Milestone 4:** Idempotent GitHub webhooks (`workflow_run`, `workflow_job`) & live `smee.io` testing
-- [x] **Milestone 5:** ARQ background worker, log slicer, Groq/Ollama investigator & citation verifier
+- [x] **Milestone 4:** Idempotent GitHub webhooks (`workflow_run`, `workflow_job`) & live `smee.io` ingestion (`/runs`)
+- [x] **Milestone 5:** Redis + ARQ background worker, log slicer, Groq/Ollama investigator, citation verifier (`/incidents`) & Recharts analytics
 - [ ] **Milestone 6:** Per-destination notifications (Discord Webhooks + Resend Email)
-- [ ] **Milestone 7:** Full analytics dashboard (Recharts) & incident evidence viewer
+- [ ] **Milestone 7:** Final dashboard polish & end-to-end verification
 
 ---
 
 ## Quickstart
 
 ### 1. Environment
-Copy `.env.example` to `.env` at the repo root and configure:
+Copy `.env.example` to `.env` at the repo root and fill in:
 - `DATABASE_URL` (Supabase PostgreSQL URI)
 - `FIREBASE_PROJECT_ID` & `NEXT_PUBLIC_FIREBASE_*` (Firebase Web App)
-- `GITHUB_APP_ID`, `GITHUB_APP_SLUG`, `GITHUB_APP_PRIVATE_KEY_PATH` (GitHub App)
+- `GITHUB_APP_ID`, `GITHUB_APP_SLUG`, `GITHUB_APP_PRIVATE_KEY_PATH`, `GITHUB_WEBHOOK_SECRET`
+- `GROQ_API_KEY` (or set `AI_PROVIDER=ollama` for local models)
 
-### 2. Backend
+### 2. Backend & Background Worker
 ```powershell
+# Terminal 1: FastAPI
 cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
@@ -81,6 +83,12 @@ python -m pip install -e ".[dev]"
 python -m pytest -v
 python -m alembic upgrade head
 python -m uvicorn app.main:app --reload
+
+# Terminal 2: Redis + ARQ Worker (requires Docker)
+docker compose up -d
+cd backend
+.\.venv\Scripts\Activate.ps1
+python -m arq app.workers.settings.WorkerSettings
 ```
 API docs: `http://localhost:8000/docs` · Healthcheck: `http://localhost:8000/health`
 
