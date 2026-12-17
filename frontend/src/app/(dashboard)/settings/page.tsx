@@ -1,10 +1,12 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Copy, Check, Shield, Trash2, UserPlus } from "lucide-react";
+import { Bell, Copy, Check, Send, Shield, Trash2, UserPlus } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import {
   api,
+  type NotificationChannelType,
+  type NotificationDestinationOut,
   type WorkspaceMemberOut,
   type WorkspaceRole,
 } from "@/lib/api";
@@ -23,6 +25,14 @@ export default function SettingsPage() {
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Notification destinations state
+  const [destinations, setDestinations] = useState<NotificationDestinationOut[]>([]);
+  const [destName, setDestName] = useState("");
+  const [destChannel, setDestChannel] = useState<NotificationChannelType>("email");
+  const [destTarget, setDestTarget] = useState("");
+  const [testingId, setTestingId] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
   const canManage =
     activeWorkspace?.role === "owner" || activeWorkspace?.role === "admin";
 
@@ -33,8 +43,12 @@ export default function SettingsPage() {
     try {
       const token = await getToken();
       if (!token) return;
-      const list = await api.listMembers(token, activeWorkspace.id);
+      const [list, destList] = await Promise.all([
+        api.listMembers(token, activeWorkspace.id),
+        api.listNotificationDestinations(token, activeWorkspace.id),
+      ]);
       setMembers(list);
+      setDestinations(destList);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load members.");
     } finally {
@@ -100,6 +114,84 @@ export default function SettingsPage() {
     setTimeout(() => setCopied(false), 1800);
   }
 
+  async function handleAddDestination(e: React.FormEvent) {
+    e.preventDefault();
+    if (!activeWorkspace) return;
+    setError(null);
+    setNotice(null);
+    try {
+      const token = await getToken();
+      if (!token) return;
+      await api.createNotificationDestination(token, activeWorkspace.id, {
+        name: destName,
+        channel_type: destChannel,
+        target: destTarget,
+      });
+      setDestName("");
+      setDestTarget("");
+      setNotice("Notification destination added.");
+      await fetchMembers();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not add destination."
+      );
+    }
+  }
+
+  async function handleToggleDest(dest: NotificationDestinationOut) {
+    if (!activeWorkspace) return;
+    setError(null);
+    try {
+      const token = await getToken();
+      if (!token) return;
+      await api.toggleNotificationDestination(
+        token,
+        activeWorkspace.id,
+        dest.id,
+        !dest.is_enabled
+      );
+      await fetchMembers();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not update destination."
+      );
+    }
+  }
+
+  async function handleTestDest(destId: string) {
+    if (!activeWorkspace) return;
+    setTestingId(destId);
+    setError(null);
+    setNotice(null);
+    try {
+      const token = await getToken();
+      if (!token) return;
+      await api.testNotificationDestination(token, activeWorkspace.id, destId);
+      setNotice("Test alert sent! Check your inbox or channel.");
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Test notification failed."
+      );
+    } finally {
+      setTestingId(null);
+    }
+  }
+
+  async function handleDeleteDest(destId: string) {
+    if (!activeWorkspace) return;
+    setError(null);
+    try {
+      const token = await getToken();
+      if (!token) return;
+      await api.deleteNotificationDestination(token, activeWorkspace.id, destId);
+      await fetchMembers();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not delete destination."
+      );
+    }
+  }
+
   return (
     <div className="space-y-6">
       <div>
@@ -120,6 +212,128 @@ export default function SettingsPage() {
           {error}
         </div>
       )}
+
+      {notice && (
+        <div className="rounded-lg border border-[#c8e4d3] bg-[#eef7f1] px-4 py-3 text-xs text-[#286646]">
+          {notice}
+        </div>
+      )}
+
+      {/* Notification Destinations */}
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between border-b border-[#efeae1]">
+          <div className="flex items-center gap-2">
+            <Bell className="h-4 w-4 text-[#d95338]" />
+            <h2 className="text-sm font-semibold text-[#181715]">
+              Notification Destinations
+            </h2>
+          </div>
+          <Badge>{destinations.length} configured</Badge>
+        </CardHeader>
+        <CardContent className="pt-4 space-y-4">
+          {canManage && (
+            <form
+              onSubmit={handleAddDestination}
+              className="grid grid-cols-1 sm:grid-cols-12 gap-2.5"
+            >
+              <select
+                value={destChannel}
+                onChange={(e) =>
+                  setDestChannel(e.target.value as NotificationChannelType)
+                }
+                className="sm:col-span-3 h-9 rounded-md border border-[#ded8cc] bg-white px-3 text-xs text-[#181715] focus:border-[#d95338] focus:outline-none"
+              >
+                <option value="email">Email (Resend)</option>
+                <option value="discord_webhook">Discord Webhook</option>
+                <option value="slack_webhook">Slack Webhook</option>
+              </select>
+              <Input
+                required
+                placeholder="Label (e.g. On-call Email)"
+                value={destName}
+                onChange={(e) => setDestName(e.target.value)}
+                className="sm:col-span-3"
+              />
+              <Input
+                required
+                placeholder={
+                  destChannel === "email"
+                    ? "dev@company.com"
+                    : "https://..."
+                }
+                value={destTarget}
+                onChange={(e) => setDestTarget(e.target.value)}
+                className="sm:col-span-4"
+              />
+              <Button type="submit" className="sm:col-span-2">
+                Add
+              </Button>
+            </form>
+          )}
+
+          {destinations.length === 0 ? (
+            <p className="text-xs text-[#7a7367] py-2">
+              No destinations added yet. Add an email, Discord webhook, or Slack
+              webhook to receive failure alerts.
+            </p>
+          ) : (
+            <div className="divide-y divide-[#efeae1]">
+              {destinations.map((dest) => (
+                <div
+                  key={dest.id}
+                  className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium text-[#181715]">
+                        {dest.name}
+                      </span>
+                      <Badge tone={dest.is_enabled ? "emerald" : "neutral"}>
+                        {dest.channel_type.replace("_webhook", "")}
+                      </Badge>
+                    </div>
+                    <p className="font-mono text-[11px] text-[#7a7367] truncate max-w-md">
+                      {dest.target}
+                    </p>
+                  </div>
+
+                  {canManage && (
+                    <div className="flex items-center gap-2 shrink-0">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={testingId === dest.id}
+                        onClick={() => handleTestDest(dest.id)}
+                      >
+                        <Send className="h-3 w-3" />
+                        {testingId === dest.id ? "Sending..." : "Test"}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleToggleDest(dest)}
+                      >
+                        {dest.is_enabled ? "Pause" : "Enable"}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="danger"
+                        size="sm"
+                        onClick={() => handleDeleteDest(dest.id)}
+                        title="Delete destination"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       {canManage && activeWorkspace && !activeWorkspace.is_personal && (
         <Card>

@@ -53,6 +53,10 @@ class Settings(BaseSettings):
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "llama3.1:8b"
 
+    # Notifications (Email via Resend, Discord/Slack Webhooks)
+    resend_api_key: str | None = None
+    email_from: str = "Runmark <notifications@yourdomain.com>"
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _parse_cors_origins(cls, value: str | list[str]) -> list[str]:

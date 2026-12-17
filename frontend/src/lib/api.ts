@@ -170,6 +170,21 @@ export interface WorkspaceStatsOut {
   incident_categories: CategoryStat[];
 }
 
+export type NotificationChannelType =
+  | "email"
+  | "discord_webhook"
+  | "slack_webhook";
+
+export interface NotificationDestinationOut {
+  id: string;
+  workspace_id: string;
+  name: string;
+  channel_type: NotificationChannelType;
+  target: string;
+  is_enabled: boolean;
+  created_at: string;
+}
+
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
@@ -383,5 +398,66 @@ export const api = {
     apiRequest<WorkspaceStatsOut>(
       `/workspaces/${workspaceId}/runs/stats?days=${days}`,
       token
+    ),
+
+  listNotificationDestinations: (token: string, workspaceId: string) =>
+    apiRequest<NotificationDestinationOut[]>(
+      `/workspaces/${workspaceId}/notifications`,
+      token
+    ),
+
+  createNotificationDestination: (
+    token: string,
+    workspaceId: string,
+    payload: {
+      name: string;
+      channel_type: NotificationChannelType;
+      target: string;
+    }
+  ) =>
+    apiRequest<NotificationDestinationOut>(
+      `/workspaces/${workspaceId}/notifications`,
+      token,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    ),
+
+  toggleNotificationDestination: (
+    token: string,
+    workspaceId: string,
+    destinationId: string,
+    isEnabled: boolean
+  ) =>
+    apiRequest<NotificationDestinationOut>(
+      `/workspaces/${workspaceId}/notifications/${destinationId}`,
+      token,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ is_enabled: isEnabled }),
+      }
+    ),
+
+  testNotificationDestination: (
+    token: string,
+    workspaceId: string,
+    destinationId: string
+  ) =>
+    apiRequest<{ status: string }>(
+      `/workspaces/${workspaceId}/notifications/${destinationId}/test`,
+      token,
+      { method: "POST" }
+    ),
+
+  deleteNotificationDestination: (
+    token: string,
+    workspaceId: string,
+    destinationId: string
+  ) =>
+    apiRequest<void>(
+      `/workspaces/${workspaceId}/notifications/${destinationId}`,
+      token,
+      { method: "DELETE" }
     ),
 };

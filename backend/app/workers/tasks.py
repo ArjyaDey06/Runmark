@@ -14,7 +14,7 @@ from app.db.models import (
     WorkflowRun,
 )
 from app.db.session import AsyncSessionLocal
-from app.services import github_app, github_rest, investigator
+from app.services import github_app, github_rest, investigator, notifier
 
 logger = logging.getLogger(__name__)
 
@@ -96,6 +96,8 @@ async def run_workflow_investigation(
         incident.error_message = None
         await session.commit()
         await session.refresh(incident)
+
+        await notifier.notify_incident(session, incident.id)
         return incident
     except Exception as exc:
         logger.exception("Investigation failed for incident %s", incident_id)
