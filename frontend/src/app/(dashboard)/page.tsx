@@ -1,128 +1,286 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  Activity,
-  AlertTriangle,
+  ArrowRight,
   CheckCircle2,
+  Clock,
   FolderGit2,
   GitBranch,
-  ArrowUpRight,
+  XCircle,
 } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
+import { LandingPage } from "@/components/landing-page";
+import {
+  api,
+  type RepositoryOut,
+  type WorkflowRunSummaryOut,
+} from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
-export default function OverviewPage() {
-  const { activeWorkspace, user } = useAuth();
+export default function HomeOrOverviewPage() {
+  const { firebaseUser, activeWorkspace, getToken } = useAuth();
+  const [repos, setRepos] = useState<RepositoryOut[]>([]);
+  const [runs, setRuns] = useState<WorkflowRunSummaryOut[]>([]);
+  const [loadingData, setLoadingData] = useState(false);
 
-  const stats = [
-    {
-      label: "Monitored Repos",
-      value: "0",
-      hint: "Connect GitHub in Milestone 3",
-      icon: FolderGit2,
-      tone: "text-sky-400",
-    },
-    {
-      label: "Workflow Runs (7d)",
-      value: "0",
-      hint: "Webhooks arrive in Milestone 4",
-      icon: Activity,
-      tone: "text-zinc-300",
-    },
-    {
-      label: "Pass Rate",
-      value: "—",
-      hint: "Recharts analytics in Milestone 7",
-      icon: CheckCircle2,
-      tone: "text-emerald-400",
-    },
-    {
-      label: "Open Incidents",
-      value: "0",
-      hint: "AI investigations in Milestone 5",
-      icon: AlertTriangle,
-      tone: "text-amber-400",
-    },
-  ];
+  useEffect(() => {
+    if (!firebaseUser || !activeWorkspace) return;
+    let cancelled = false;
+    (async () => {
+      setLoadingData(true);
+      try {
+        const token = await getToken();
+        if (!token) return;
+        const [repoList, runList] = await Promise.all([
+          api.listRepositories(token, activeWorkspace.id),
+          api.listRuns(token, activeWorkspace.id),
+        ]);
+        if (!cancelled) {
+          setRepos(repoList);
+          setRuns(runList);
+        }
+      } catch {
+        // non-blocking on overview
+      } finally {
+        if (!cancelled) setLoadingData(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeWorkspace, firebaseUser, getToken]);
+
+  if (!firebaseUser) {
+    return <LandingPage />;
+  }
+
+  const monitoredRepos = repos.filter((r) => r.monitoring_enabled);
+  const failedRuns = runs.filter((r) => r.conclusion === "failure");
+  const passedRuns = runs.filter((r) => r.conclusion === "success");
+  const completedCount = failedRuns.length + passedRuns.length;
+  const passRate =
+    completedCount > 0
+      ? `${Math.round((passedRuns.length / completedCount) * 100)}%`
+      : "—";
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">
-              {activeWorkspace?.name ?? "Overview"}
-            </h1>
-            <Badge tone="emerald" className="capitalize">
-              {activeWorkspace?.role ?? "owner"}
-            </Badge>
-          </div>
-          <p className="mt-1 text-sm text-zinc-400">
-            Signed in as {user?.email}. Monitor GitHub Actions and investigate
-            failures with verifiable log evidence.
+          <h1 className="text-2xl font-semibold tracking-tight text-[#181715]">
+            Overview
+          </h1>
+          <p className="mt-0.5 text-sm text-[#6b655c]">
+            {failedRuns.length > 0
+              ? `${failedRuns.length} failed workflow${failedRuns.length > 1 ? "s" : ""} recorded in ${activeWorkspace?.name}.`
+              : `Monitoring ${monitoredRepos.length} repositories in ${activeWorkspace?.name}.`}
           </p>
         </div>
 
         <Link
-          href="/settings"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900/70 px-3.5 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-800 transition-colors"
+          href="/runs"
+          className="inline-flex items-center gap-1.5 rounded-md border border-[#ded8cc] bg-white px-3.5 py-2 text-xs font-medium text-[#181715] hover:bg-[#f4f0e8] transition-colors"
         >
-          Manage Workspace & Team
-          <ArrowUpRight className="h-3.5 w-3.5" />
+          Workflow Runs
+          <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>
 
-      {/* KPI Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {stats.map((item) => {
-          const Icon = item.icon;
-          return (
-            <Card key={item.label}>
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <span className="text-xs font-medium text-zinc-400">
-                  {item.label}
-                </span>
-                <Icon className={`h-4 w-4 ${item.tone}`} />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-semibold tracking-tight text-zinc-50">
-                  {item.value}
-                </div>
-                <p className="mt-1 text-[11px] text-zinc-500">{item.hint}</p>
-              </CardContent>
-            </Card>
-          );
-        })}
+      {/* Hairline KPI Strip (Pic 2 style) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 rounded-lg border border-[#e6e1d7] bg-white divide-y lg:divide-y-0 lg:divide-x divide-[#e6e1d7]">
+        <div className="p-4 space-y-1">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-[#7a7367]">
+            Monitored Repos
+          </p>
+          <p className="text-2xl font-semibold tracking-tight text-[#181715]">
+            {monitoredRepos.length}
+          </p>
+        </div>
+        <div className="p-4 space-y-1">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-[#7a7367]">
+            Workflow Runs
+          </p>
+          <p className="text-2xl font-semibold tracking-tight text-[#181715]">
+            {runs.length}
+          </p>
+        </div>
+        <div className="p-4 space-y-1">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-[#7a7367]">
+            Failed
+          </p>
+          <p className="text-2xl font-semibold tracking-tight text-[#d95338]">
+            {failedRuns.length}
+          </p>
+        </div>
+        <div className="p-4 space-y-1">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-[#7a7367]">
+            Pass Rate
+          </p>
+          <p className="text-2xl font-semibold tracking-tight text-[#286646]">
+            {passRate}
+          </p>
+        </div>
       </div>
 
-      {/* Incremental Build Status */}
+      {/* Repository Health Cards */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-[#7a7367]">
+            Repository Health
+          </p>
+          <Link
+            href="/repos"
+            className="font-mono text-[11px] text-[#6b655c] hover:text-[#181715]"
+          >
+            {monitoredRepos.length} of {repos.length} monitored →
+          </Link>
+        </div>
+
+        {loadingData && repos.length === 0 ? (
+          <Card>
+            <CardContent className="p-6 text-xs text-[#7a7367]">
+              Loading workspace activity...
+            </CardContent>
+          </Card>
+        ) : repos.length === 0 ? (
+          <Card>
+            <CardContent className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <p className="text-sm font-medium text-[#181715]">
+                  No repositories connected yet
+                </p>
+                <p className="text-xs text-[#6b655c]">
+                  Connect the Runmark GitHub App to start monitoring workflows.
+                </p>
+              </div>
+              <Link
+                href="/repos"
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#181715] px-4 py-2 text-xs font-medium text-[#faf8f5] hover:bg-[#2d2a26]"
+              >
+                <FolderGit2 className="h-3.5 w-3.5" />
+                Connect Repos
+              </Link>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {repos.slice(0, 6).map((repo) => {
+              const repoRuns = runs.filter((r) => r.repository_id === repo.id);
+              const latest = repoRuns[0];
+              return (
+                <Card key={repo.id}>
+                  <CardContent className="p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-[#181715] truncate">
+                          {repo.name}
+                        </p>
+                        <p className="font-mono text-[11px] text-[#7a7367] truncate">
+                          {repo.full_name}
+                        </p>
+                      </div>
+                      <Badge tone={repo.monitoring_enabled ? "emerald" : "neutral"}>
+                        {repo.monitoring_enabled ? "Active" : "Paused"}
+                      </Badge>
+                    </div>
+
+                    <div className="flex items-center justify-between border-t border-[#efeae1] pt-2.5 text-xs">
+                      <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#7a7367]">
+                        <GitBranch className="h-3 w-3" />
+                        {repo.default_branch}
+                      </span>
+                      {latest ? (
+                        <Badge
+                          tone={
+                            latest.conclusion === "success"
+                              ? "emerald"
+                              : latest.conclusion === "failure"
+                                ? "rose"
+                                : "sky"
+                          }
+                        >
+                          {latest.conclusion || latest.status}
+                        </Badge>
+                      ) : (
+                        <span className="font-mono text-[10px] text-[#9e978b]">
+                          no runs yet
+                        </span>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Latest Runs Table */}
       <Card>
-        <CardHeader>
-          <div className="flex items-center gap-2">
-            <GitBranch className="h-4 w-4 text-emerald-400" />
-            <h2 className="text-sm font-semibold text-zinc-100">
-              Setup Progress
-            </h2>
-          </div>
+        <CardHeader className="flex flex-row items-center justify-between border-b border-[#efeae1]">
+          <span className="font-mono text-[11px] uppercase tracking-wider text-[#7a7367]">
+            Latest Workflow Runs
+          </span>
+          <Link
+            href="/runs"
+            className="font-mono text-[11px] text-[#6b655c] hover:text-[#181715]"
+          >
+            view all →
+          </Link>
         </CardHeader>
-        <CardContent className="space-y-3 text-xs text-zinc-400">
-          <div className="flex items-center justify-between rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-3.5 py-2.5">
-            <span className="text-zinc-200">
-              1. Authentication & Personal Workspace
-            </span>
-            <Badge tone="emerald">Active</Badge>
-          </div>
-          <div className="flex items-center justify-between rounded-lg border border-zinc-800/80 bg-zinc-900/40 px-3.5 py-2.5">
-            <span>2. Connect GitHub App & Select Repositories</span>
-            <Badge>Next (Milestone 3)</Badge>
-          </div>
-          <div className="flex items-center justify-between rounded-lg border border-zinc-800/80 bg-zinc-900/40 px-3.5 py-2.5">
-            <span>3. Live Webhook Monitoring & AI Root-Cause Reports</span>
-            <Badge>Milestones 4–5</Badge>
-          </div>
+        <CardContent className="p-0">
+          {runs.length === 0 ? (
+            <p className="p-6 text-xs text-[#7a7367]">
+              No workflow runs recorded yet.
+            </p>
+          ) : (
+            <div className="divide-y divide-[#efeae1]">
+              {runs.slice(0, 6).map((run) => (
+                <Link
+                  key={run.id}
+                  href={`/runs/${run.id}`}
+                  className="px-5 py-3 flex items-center justify-between gap-4 hover:bg-[#faf8f5] transition-colors"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    {run.status !== "completed" ? (
+                      <Clock className="h-4 w-4 text-[#245e8f] shrink-0" />
+                    ) : run.conclusion === "success" ? (
+                      <CheckCircle2 className="h-4 w-4 text-[#286646] shrink-0" />
+                    ) : (
+                      <XCircle className="h-4 w-4 text-[#d95338] shrink-0" />
+                    )}
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-[#181715] truncate">
+                        {run.repository_full_name}{" "}
+                        <span className="text-[#7a7367] font-normal">
+                          · {run.workflow_name} #{run.run_number}
+                        </span>
+                      </p>
+                      {run.commit_message && (
+                        <p className="text-xs text-[#7a7367] truncate">
+                          {run.commit_message}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <Badge
+                    tone={
+                      run.conclusion === "success"
+                        ? "emerald"
+                        : run.conclusion === "failure"
+                          ? "rose"
+                          : "sky"
+                    }
+                  >
+                    {run.conclusion || run.status}
+                  </Badge>
+                </Link>
+              ))}
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>

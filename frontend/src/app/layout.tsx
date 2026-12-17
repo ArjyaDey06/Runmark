@@ -7,7 +7,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
-  title: "Runmark — CI & Deployment Failure Investigator",
+  title: "Runmark — Know Why The Workflow Broke",
   description:
     "Monitor GitHub Actions workflows, detect failures, and uncover evidence-backed root causes.",
 };
@@ -18,8 +18,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${mono.variable} dark`}>
-      <body className="font-sans antialiased bg-[#090a0e] text-zinc-100">
+    <html lang="en" className={`${inter.variable} ${mono.variable}`}>
+      <body className="font-sans antialiased bg-[#faf8f5] text-[#181715]">
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

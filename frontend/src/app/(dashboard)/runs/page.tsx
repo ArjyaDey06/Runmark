@@ -36,12 +36,12 @@ function StatusIcon({
   conclusion: string | null;
 }) {
   if (status !== "completed") {
-    return <Clock className="h-4 w-4 text-sky-400 animate-pulse shrink-0" />;
+    return <Clock className="h-4 w-4 text-[#245e8f] animate-pulse shrink-0" />;
   }
   if (conclusion === "success") {
-    return <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />;
+    return <CheckCircle2 className="h-4 w-4 text-[#286646] shrink-0" />;
   }
-  return <XCircle className="h-4 w-4 text-rose-400 shrink-0" />;
+  return <XCircle className="h-4 w-4 text-[#d95338] shrink-0" />;
 }
 
 export default function WorkflowRunsPage() {
@@ -79,10 +79,10 @@ export default function WorkflowRunsPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">
+          <h1 className="text-2xl font-semibold tracking-tight text-[#181715]">
             Workflow Runs
           </h1>
-          <p className="mt-1 text-sm text-zinc-400">
+          <p className="mt-1 text-sm text-[#6b655c]">
             Live GitHub Actions executions detected for monitored repositories.
           </p>
         </div>
@@ -94,14 +94,14 @@ export default function WorkflowRunsPage() {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-300">
+        <div className="rounded-lg border border-[#f2cbc3] bg-[#fdf1ee] px-4 py-3 text-xs text-[#b93822]">
           {error}
         </div>
       )}
 
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+        <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-[#efeae1]">
+          <div className="flex items-center gap-1.5">
             {(["", "failure", "success"] as const).map((val) => (
               <Button
                 key={val || "all"}
@@ -116,24 +116,24 @@ export default function WorkflowRunsPage() {
           <Badge>{runs.length} runs</Badge>
         </CardHeader>
 
-        <CardContent>
+        <CardContent className="pt-2">
           {loading ? (
-            <p className="text-xs text-zinc-500 py-8 text-center">
+            <p className="text-xs text-[#7a7367] py-8 text-center">
               Loading workflow runs...
             </p>
           ) : runs.length === 0 ? (
             <div className="py-12 text-center space-y-2.5">
-              <Activity className="h-8 w-8 text-zinc-600 mx-auto" />
-              <p className="text-sm font-medium text-zinc-300">
+              <Activity className="h-8 w-8 text-[#bdb6a8] mx-auto" />
+              <p className="text-sm font-medium text-[#181715]">
                 No workflow runs recorded yet
               </p>
-              <p className="text-xs text-zinc-500 max-w-md mx-auto">
+              <p className="text-xs text-[#6b655c] max-w-md mx-auto">
                 Push a commit or trigger a workflow on one of your monitored
                 repositories to see it appear here.
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-zinc-800/80">
+            <div className="divide-y divide-[#efeae1]">
               {runs.map((run) => (
                 <div
                   key={run.id}
@@ -147,23 +147,20 @@ export default function WorkflowRunsPage() {
                       />
                       <Link
                         href={`/runs/${run.id}`}
-                        className="text-sm font-medium text-zinc-100 hover:text-emerald-300 transition-colors truncate"
+                        className="text-sm font-medium text-[#181715] hover:text-[#d95338] transition-colors truncate"
                       >
                         {run.workflow_name} #{run.run_number}
                       </Link>
-                      <Badge
-                        tone={statusTone(run.status, run.conclusion)}
-                        className="capitalize"
-                      >
+                      <Badge tone={statusTone(run.status, run.conclusion)}>
                         {run.conclusion || run.status.replace("_", " ")}
                       </Badge>
                     </div>
-                    <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-500">
-                      <span className="text-zinc-300">
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-[#6b655c]">
+                      <span className="font-medium text-[#3f3b35]">
                         {run.repository_full_name}
                       </span>
                       {run.head_branch && (
-                        <span className="inline-flex items-center gap-1 font-mono text-[11px]">
+                        <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#7a7367]">
                           <GitBranch className="h-3 w-3" />
                           {run.head_branch}
                         </span>
@@ -179,7 +176,7 @@ export default function WorkflowRunsPage() {
                   <div className="flex items-center gap-2 shrink-0">
                     <Link
                       href={`/runs/${run.id}`}
-                      className="rounded-lg border border-zinc-800 bg-zinc-900/70 px-3 py-1.5 text-xs text-zinc-200 hover:bg-zinc-800 transition-colors"
+                      className="rounded-md border border-[#ded8cc] bg-white px-3 py-1.5 text-xs font-medium text-[#181715] hover:bg-[#f4f0e8] transition-colors"
                     >
                       Inspect Jobs
                     </Link>
@@ -188,7 +185,7 @@ export default function WorkflowRunsPage() {
                         href={run.html_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="rounded-lg border border-zinc-800 p-1.5 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800"
+                        className="rounded-md border border-[#ded8cc] bg-white p-1.5 text-[#6b655c] hover:text-[#181715] hover:bg-[#f4f0e8]"
                         title="Open on GitHub"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />

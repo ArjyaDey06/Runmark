@@ -6,11 +6,11 @@ interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
 }
 
 const tones: Record<NonNullable<BadgeProps["tone"]>, string> = {
-  neutral: "bg-zinc-800/80 text-zinc-300 border-zinc-700/60",
-  emerald: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
-  amber: "bg-amber-500/10 text-amber-400 border-amber-500/20",
-  rose: "bg-rose-500/10 text-rose-400 border-rose-500/20",
-  sky: "bg-sky-500/10 text-sky-400 border-sky-500/20",
+  neutral: "bg-[#f3efe7] text-[#5e5950] border-[#e4ded2]",
+  emerald: "bg-[#eef7f1] text-[#286646] border-[#c8e4d3]",
+  amber: "bg-[#fdf6e9] text-[#9a6315] border-[#f0dcb4]",
+  rose: "bg-[#fdf1ee] text-[#b93822] border-[#f2cbc3]",
+  sky: "bg-[#eef5fb] text-[#245e8f] border-[#c7def2]",
 };
 
 export function Badge({
@@ -21,7 +21,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium tracking-wide",
+        "inline-flex items-center gap-1.5 rounded border px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider",
         tones[tone],
         className
       )}

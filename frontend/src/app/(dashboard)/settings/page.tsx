@@ -103,12 +103,12 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">
+        <h1 className="text-2xl font-semibold tracking-tight text-[#181715]">
           Workspace & Team Settings
         </h1>
-        <p className="mt-1 text-sm text-zinc-400">
+        <p className="mt-1 text-sm text-[#6b655c]">
           Manage members, roles, and invitations for{" "}
-          <span className="text-zinc-200 font-medium">
+          <span className="text-[#181715] font-medium">
             {activeWorkspace?.name}
           </span>
           .
@@ -116,23 +116,22 @@ export default function SettingsPage() {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-300">
+        <div className="rounded-lg border border-[#f2cbc3] bg-[#fdf1ee] px-4 py-3 text-xs text-[#b93822]">
           {error}
         </div>
       )}
 
-      {/* Invite Card (Team workspaces + Owner/Admin only) */}
       {canManage && activeWorkspace && !activeWorkspace.is_personal && (
         <Card>
-          <CardHeader>
+          <CardHeader className="border-b border-[#efeae1]">
             <div className="flex items-center gap-2">
-              <UserPlus className="h-4 w-4 text-emerald-400" />
-              <h2 className="text-sm font-semibold text-zinc-100">
+              <UserPlus className="h-4 w-4 text-[#286646]" />
+              <h2 className="text-sm font-semibold text-[#181715]">
                 Invite Team Member
               </h2>
             </div>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="pt-4 space-y-4">
             <form
               onSubmit={handleCreateInvite}
               className="flex flex-col sm:flex-row gap-3"
@@ -149,7 +148,7 @@ export default function SettingsPage() {
                 onChange={(e) =>
                   setInviteRole(e.target.value as WorkspaceRole)
                 }
-                className="h-10 rounded-lg border border-zinc-800 bg-zinc-950/80 px-3 text-sm text-zinc-200 focus:border-emerald-500/60 focus:outline-none"
+                className="h-9 rounded-md border border-[#ded8cc] bg-white px-3 text-sm text-[#181715] focus:border-[#d95338] focus:outline-none"
               >
                 <option value="member">Member</option>
                 <option value="admin">Admin</option>
@@ -158,8 +157,8 @@ export default function SettingsPage() {
             </form>
 
             {createdToken && (
-              <div className="flex items-center justify-between gap-3 rounded-lg border border-emerald-500/30 bg-emerald-500/5 px-3.5 py-2.5">
-                <code className="font-mono text-xs text-emerald-300 truncate">
+              <div className="flex items-center justify-between gap-3 rounded-md border border-[#c8e4d3] bg-[#eef7f1] px-3.5 py-2.5">
+                <code className="font-mono text-xs text-[#286646] truncate">
                   {createdToken}
                 </code>
                 <Button
@@ -170,7 +169,7 @@ export default function SettingsPage() {
                 >
                   {copied ? (
                     <>
-                      <Check className="h-3.5 w-3.5 text-emerald-400" />
+                      <Check className="h-3.5 w-3.5 text-[#286646]" />
                       Copied
                     </>
                   ) : (
@@ -186,33 +185,32 @@ export default function SettingsPage() {
         </Card>
       )}
 
-      {/* Members List */}
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader className="flex flex-row items-center justify-between border-b border-[#efeae1]">
           <div className="flex items-center gap-2">
-            <Shield className="h-4 w-4 text-zinc-400" />
-            <h2 className="text-sm font-semibold text-zinc-100">Members</h2>
+            <Shield className="h-4 w-4 text-[#7a7367]" />
+            <h2 className="text-sm font-semibold text-[#181715]">Members</h2>
           </div>
           <Badge>{members.length} total</Badge>
         </CardHeader>
-        <CardContent>
+        <CardContent className="pt-2">
           {loadingMembers ? (
-            <p className="text-xs text-zinc-500 py-4">Loading members...</p>
+            <p className="text-xs text-[#7a7367] py-4">Loading members...</p>
           ) : (
-            <div className="divide-y divide-zinc-800/80">
+            <div className="divide-y divide-[#efeae1]">
               {members.map((m) => (
                 <div
                   key={m.user_id}
                   className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div>
-                    <p className="text-sm font-medium text-zinc-100">
+                    <p className="text-sm font-medium text-[#181715]">
                       {m.full_name || m.email}{" "}
                       {m.user_id === user?.id && (
-                        <span className="text-xs text-zinc-500">(you)</span>
+                        <span className="text-xs text-[#7a7367]">(you)</span>
                       )}
                     </p>
-                    <p className="text-xs text-zinc-500">{m.email}</p>
+                    <p className="text-xs text-[#7a7367]">{m.email}</p>
                   </div>
 
                   <div className="flex items-center gap-2">
@@ -226,7 +224,7 @@ export default function SettingsPage() {
                             e.target.value as WorkspaceRole
                           )
                         }
-                        className="h-8 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 text-xs text-zinc-200"
+                        className="h-8 rounded-md border border-[#ded8cc] bg-white px-2.5 text-xs text-[#181715]"
                       >
                         <option value="member">member</option>
                         <option value="admin">admin</option>
@@ -234,7 +232,6 @@ export default function SettingsPage() {
                     ) : (
                       <Badge
                         tone={m.role === "owner" ? "emerald" : "neutral"}
-                        className="capitalize"
                       >
                         {m.role}
                       </Badge>

@@ -156,10 +156,10 @@ export default function RepositoriesPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">
+          <h1 className="text-2xl font-semibold tracking-tight text-[#181715]">
             Repositories
           </h1>
-          <p className="mt-1 text-sm text-zinc-400">
+          <p className="mt-1 text-sm text-[#6b655c]">
             Connect your GitHub App and choose which repositories Runmark
             monitors.
           </p>
@@ -191,20 +191,19 @@ export default function RepositoriesPage() {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-300">
+        <div className="rounded-lg border border-[#f2cbc3] bg-[#fdf1ee] px-4 py-3 text-xs text-[#b93822]">
           {error}
         </div>
       )}
 
-      {/* Connected Installation Banner */}
       {installations.length > 0 && (
-        <Card className="border-emerald-500/20 bg-emerald-500/5">
+        <Card className="border-[#c8e4d3] bg-[#eef7f1]">
           <CardContent className="p-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 text-xs">
-              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-              <span className="text-zinc-200">
+            <div className="flex items-center gap-2.5 text-xs text-[#286646]">
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+              <span>
                 Connected to{" "}
-                <strong className="text-emerald-300">
+                <strong className="font-semibold">
                   @{installations[0].account_login}
                 </strong>{" "}
                 ({installations[0].account_type})
@@ -217,11 +216,10 @@ export default function RepositoriesPage() {
         </Card>
       )}
 
-      {/* Repo List */}
       <Card>
-        <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#efeae1]">
           <div className="relative flex-1 max-w-sm">
-            <Search className="h-4 w-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="h-4 w-4 text-[#8c8579] absolute left-3 top-1/2 -translate-y-1/2" />
             <Input
               placeholder="Filter repositories..."
               value={search}
@@ -252,24 +250,24 @@ export default function RepositoriesPage() {
           )}
         </CardHeader>
 
-        <CardContent>
+        <CardContent className="pt-2">
           {loading ? (
-            <p className="text-xs text-zinc-500 py-8 text-center">
+            <p className="text-xs text-[#7a7367] py-8 text-center">
               Loading repositories...
             </p>
           ) : repos.length === 0 ? (
             <div className="py-12 text-center space-y-3">
-              <FolderGit2 className="h-8 w-8 text-zinc-600 mx-auto" />
-              <p className="text-sm text-zinc-300 font-medium">
+              <FolderGit2 className="h-8 w-8 text-[#bdb6a8] mx-auto" />
+              <p className="text-sm text-[#181715] font-medium">
                 No repositories connected yet
               </p>
-              <p className="text-xs text-zinc-500 max-w-md mx-auto">
+              <p className="text-xs text-[#6b655c] max-w-md mx-auto">
                 Install the Runmark GitHub App on your account and select your
                 repositories to start monitoring GitHub Actions.
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-zinc-800/80">
+            <div className="divide-y divide-[#efeae1]">
               {filtered.map((repo) => (
                 <div
                   key={repo.id}
@@ -278,11 +276,11 @@ export default function RepositoriesPage() {
                   <div className="min-w-0 space-y-1">
                     <div className="flex items-center gap-2">
                       {repo.is_private ? (
-                        <Lock className="h-3.5 w-3.5 text-amber-400 shrink-0" />
+                        <Lock className="h-3.5 w-3.5 text-[#9a6315] shrink-0" />
                       ) : (
-                        <Globe className="h-3.5 w-3.5 text-zinc-500 shrink-0" />
+                        <Globe className="h-3.5 w-3.5 text-[#7a7367] shrink-0" />
                       )}
-                      <span className="text-sm font-medium text-zinc-100 truncate">
+                      <span className="text-sm font-medium text-[#181715] truncate">
                         {repo.full_name}
                       </span>
                       <Badge
@@ -291,7 +289,7 @@ export default function RepositoriesPage() {
                         {repo.monitoring_enabled ? "Monitoring" : "Paused"}
                       </Badge>
                     </div>
-                    <div className="flex items-center gap-1.5 text-[11px] text-zinc-500">
+                    <div className="flex items-center gap-1.5 font-mono text-[11px] text-[#7a7367]">
                       <GitBranch className="h-3 w-3" />
                       <span>{repo.default_branch}</span>
                     </div>
@@ -304,10 +302,10 @@ export default function RepositoriesPage() {
                       aria-checked={repo.monitoring_enabled}
                       disabled={togglingId === repo.id}
                       onClick={() => handleToggle(repo)}
-                      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 disabled:opacity-50 ${
+                      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#286646]/30 disabled:opacity-50 ${
                         repo.monitoring_enabled
-                          ? "bg-emerald-500"
-                          : "bg-zinc-700"
+                          ? "bg-[#286646]"
+                          : "bg-[#d5cfc3]"
                       }`}
                     >
                       <span

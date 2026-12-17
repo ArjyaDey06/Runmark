@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Terminal, ShieldCheck, Sparkles, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ShieldCheck, Terminal } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import {
   signInWithGoogle,
@@ -66,30 +67,37 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[#090a0e] px-4 py-12">
-      {/* Subtle ambient glow */}
-      <div className="pointer-events-none absolute -top-40 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-emerald-500/10 blur-[120px]" />
+    <div className="min-h-screen flex flex-col justify-between bg-[#faf8f5] text-[#181715] px-4 py-8">
+      <div className="max-w-5xl w-full mx-auto">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 font-mono text-xs text-[#6b655c] hover:text-[#181715]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back to home
+        </Link>
+      </div>
 
-      <div className="relative z-10 w-full max-w-[420px] space-y-6">
+      <div className="w-full max-w-[410px] mx-auto space-y-6 py-8">
         <div className="text-center space-y-2">
-          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 shadow-[0_0_24px_rgba(16,185,129,0.2)]">
+          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg bg-[#181715] text-[#faf8f5] shadow-sm">
             <Terminal className="h-5 w-5" />
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">
-            Runmark
+          <h1 className="text-2xl font-bold tracking-tight text-[#181715]">
+            {mode === "signin" ? "Sign in to Runmark" : "Create your account"}
           </h1>
-          <p className="text-sm text-zinc-400">
+          <p className="text-sm text-[#6b655c]">
             Evidence-backed root cause analysis for GitHub Actions.
           </p>
         </div>
 
-        <Card className="border-zinc-800/90 bg-[#101218]/95">
+        <Card>
           <CardContent className="p-6 space-y-5">
             <Button
               type="button"
               variant="outline"
               size="lg"
-              className="w-full bg-zinc-900/70 hover:bg-zinc-800/80 border-zinc-700/80"
+              className="w-full"
               onClick={handleGoogle}
               disabled={submitting}
             >
@@ -103,17 +111,17 @@ export default function LoginPage() {
             </Button>
 
             <div className="relative flex items-center py-1">
-              <div className="flex-grow border-t border-zinc-800" />
-              <span className="mx-3 text-[11px] uppercase tracking-wider text-zinc-500">
+              <div className="flex-grow border-t border-[#e6e1d7]" />
+              <span className="mx-3 font-mono text-[10px] uppercase tracking-widest text-[#8c8579]">
                 or with email
               </span>
-              <div className="flex-grow border-t border-zinc-800" />
+              <div className="flex-grow border-t border-[#e6e1d7]" />
             </div>
 
             <form onSubmit={handleEmailSubmit} className="space-y-3.5">
               {mode === "signup" && (
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-zinc-400">
+                  <label className="text-xs font-medium text-[#4a463f]">
                     Full Name
                   </label>
                   <Input
@@ -126,7 +134,7 @@ export default function LoginPage() {
               )}
 
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-zinc-400">
+                <label className="text-xs font-medium text-[#4a463f]">
                   Email
                 </label>
                 <Input
@@ -139,7 +147,7 @@ export default function LoginPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-zinc-400">
+                <label className="text-xs font-medium text-[#4a463f]">
                   Password
                 </label>
                 <Input
@@ -153,7 +161,7 @@ export default function LoginPage() {
               </div>
 
               {formError && (
-                <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+                <div className="rounded-md border border-[#f2cbc3] bg-[#fdf1ee] px-3 py-2 text-xs text-[#b93822]">
                   {formError}
                 </div>
               )}
@@ -173,13 +181,13 @@ export default function LoginPage() {
               </Button>
             </form>
 
-            <div className="text-center text-xs text-zinc-400">
+            <div className="text-center text-xs text-[#6b655c]">
               {mode === "signin" ? (
                 <>
                   Don&apos;t have an account?{" "}
                   <button
                     type="button"
-                    className="font-medium text-emerald-400 hover:text-emerald-300"
+                    className="font-medium text-[#d95338] hover:underline"
                     onClick={() => {
                       setMode("signup");
                       setFormError(null);
@@ -193,7 +201,7 @@ export default function LoginPage() {
                   Already have an account?{" "}
                   <button
                     type="button"
-                    className="font-medium text-emerald-400 hover:text-emerald-300"
+                    className="font-medium text-[#d95338] hover:underline"
                     onClick={() => {
                       setMode("signin");
                       setFormError(null);
@@ -207,17 +215,15 @@ export default function LoginPage() {
           </CardContent>
         </Card>
 
-        <div className="flex items-center justify-center gap-5 text-[11px] text-zinc-500">
-          <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-500/80" />
-            Verified via Firebase
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Sparkles className="h-3.5 w-3.5 text-emerald-500/80" />
-            Evidence-bound AI
-          </span>
-        </div>
+        <p className="text-center font-mono text-[11px] text-[#7a7367] flex items-center justify-center gap-1.5">
+          <ShieldCheck className="h-3.5 w-3.5 text-[#286646]" />
+          Verified server-side via Firebase Auth
+        </p>
       </div>
+
+      <footer className="text-center text-[11px] text-[#8c8579]">
+        Runmark · Built by Arjya Dey
+      </footer>
     </div>
   );
 }
