@@ -148,6 +148,28 @@ export interface IncidentListItemOut extends IncidentOut {
   html_url: string | null;
 }
 
+export interface DailyRunStat {
+  date: string;
+  passed: number;
+  failed: number;
+  total: number;
+}
+
+export interface CategoryStat {
+  category: string;
+  count: number;
+}
+
+export interface WorkspaceStatsOut {
+  total_runs: number;
+  passed_runs: number;
+  failed_runs: number;
+  pass_rate: number | null;
+  total_incidents: number;
+  daily_runs: DailyRunStat[];
+  incident_categories: CategoryStat[];
+}
+
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
@@ -355,5 +377,11 @@ export const api = {
       `/workspaces/${workspaceId}/runs/${runId}/investigate`,
       token,
       { method: "POST" }
+    ),
+
+  getWorkspaceStats: (token: string, workspaceId: string, days = 14) =>
+    apiRequest<WorkspaceStatsOut>(
+      `/workspaces/${workspaceId}/runs/stats?days=${days}`,
+      token
     ),
 };

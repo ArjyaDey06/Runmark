@@ -9,7 +9,6 @@ import {
   RefreshCw,
   Search,
   ExternalLink,
-  CheckCircle2,
 } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import {
@@ -156,9 +155,21 @@ export default function RepositoriesPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#181715]">
-            Repositories
-          </h1>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl font-semibold tracking-tight text-[#181715]">
+              Repositories
+            </h1>
+            {installations.length > 0 && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ded8cc] bg-white px-2.5 py-0.5 font-mono text-[11px] text-[#4a463f]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#286646]" />
+                @{installations[0].account_login}
+                <span className="text-[#bdb6a8]">·</span>
+                <span className="text-[#286646] font-medium">
+                  {monitoredCount}/{repos.length} active
+                </span>
+              </span>
+            )}
+          </div>
           <p className="mt-1 text-sm text-[#6b655c]">
             Connect your GitHub App and choose which repositories Runmark
             monitors.
@@ -194,26 +205,6 @@ export default function RepositoriesPage() {
         <div className="rounded-lg border border-[#f2cbc3] bg-[#fdf1ee] px-4 py-3 text-xs text-[#b93822]">
           {error}
         </div>
-      )}
-
-      {installations.length > 0 && (
-        <Card className="border-[#c8e4d3] bg-[#eef7f1]">
-          <CardContent className="p-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 text-xs text-[#286646]">
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
-              <span>
-                Connected to{" "}
-                <strong className="font-semibold">
-                  @{installations[0].account_login}
-                </strong>{" "}
-                ({installations[0].account_type})
-              </span>
-            </div>
-            <Badge tone="emerald">
-              {monitoredCount} of {repos.length} monitored
-            </Badge>
-          </CardContent>
-        </Card>
       )}
 
       <Card>

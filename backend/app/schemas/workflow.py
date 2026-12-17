@@ -49,3 +49,25 @@ class WorkflowRunSummaryOut(BaseModel):
 
 class WorkflowRunDetailOut(WorkflowRunSummaryOut):
     jobs: list[WorkflowJobOut] = []
+
+
+class DailyRunStat(BaseModel):
+    date: str
+    passed: int
+    failed: int
+    total: int
+
+
+class CategoryStat(BaseModel):
+    category: str
+    count: int
+
+
+class WorkspaceStatsOut(BaseModel):
+    total_runs: int
+    passed_runs: int
+    failed_runs: int
+    pass_rate: float | None
+    total_incidents: int
+    daily_runs: list[DailyRunStat]
+    incident_categories: list[CategoryStat]

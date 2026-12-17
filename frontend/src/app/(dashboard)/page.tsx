@@ -11,11 +11,13 @@ import {
   XCircle,
 } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
+import { AnalyticsCharts } from "@/components/analytics-charts";
 import { LandingPage } from "@/components/landing-page";
 import {
   api,
   type RepositoryOut,
   type WorkflowRunSummaryOut,
+  type WorkspaceStatsOut,
 } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -24,6 +26,7 @@ export default function HomeOrOverviewPage() {
   const { firebaseUser, activeWorkspace, getToken } = useAuth();
   const [repos, setRepos] = useState<RepositoryOut[]>([]);
   const [runs, setRuns] = useState<WorkflowRunSummaryOut[]>([]);
+  const [stats, setStats] = useState<WorkspaceStatsOut | null>(null);
   const [loadingData, setLoadingData] = useState(false);
 
   useEffect(() => {
@@ -34,13 +37,15 @@ export default function HomeOrOverviewPage() {
       try {
         const token = await getToken();
         if (!token) return;
-        const [repoList, runList] = await Promise.all([
+        const [repoList, runList, statsData] = await Promise.all([
           api.listRepositories(token, activeWorkspace.id),
           api.listRuns(token, activeWorkspace.id),
+          api.getWorkspaceStats(token, activeWorkspace.id, 14),
         ]);
         if (!cancelled) {
           setRepos(repoList);
           setRuns(runList);
+          setStats(statsData);
         }
       } catch {
         // non-blocking on overview
@@ -124,6 +129,9 @@ export default function HomeOrOverviewPage() {
           </p>
         </div>
       </div>
+
+      {/* Recharts Activity & Failure Breakdown */}
+      {stats && <AnalyticsCharts stats={stats} />}
 
       {/* Repository Health Cards */}
       <div className="space-y-3">

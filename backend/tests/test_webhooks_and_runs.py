@@ -210,3 +210,11 @@ async def test_webhook_idempotency_and_run_job_ingestion(
         detail = detail_resp.json()
         assert len(detail["jobs"]) == 1
         assert detail["jobs"][0]["failed_steps"][0]["name"] == "Run pytest"
+
+        # 6. Query workspace stats endpoint
+        stats_resp = await ac.get(f"/api/v1/workspaces/{ws_id}/runs/stats")
+        assert stats_resp.status_code == 200
+        stats = stats_resp.json()
+        assert stats["total_runs"] == 1
+        assert stats["failed_runs"] == 1
+        assert len(stats["daily_runs"]) == 14

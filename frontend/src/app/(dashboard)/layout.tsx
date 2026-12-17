@@ -311,9 +311,6 @@ export default function DashboardLayout({
             console <span className="text-[#bdb6a8]">/</span>{" "}
             <span className="text-[#181715]">{pageLabel}</span>
           </div>
-          <div className="font-mono text-[11px] text-[#8c8579]">
-            Built by Arjya Dey
-          </div>
         </header>
 
         <main className="flex-1 overflow-y-auto">
