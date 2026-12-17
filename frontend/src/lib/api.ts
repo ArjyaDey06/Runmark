@@ -41,6 +41,35 @@ export interface InviteCreateResponse {
   invite_token: string;
 }
 
+export interface GitHubInstallationOut {
+  id: string;
+  workspace_id: string;
+  installation_id: number;
+  account_login: string;
+  account_type: string;
+  created_at: string;
+}
+
+export interface RepositoryOut {
+  id: string;
+  workspace_id: string;
+  installation_id: string;
+  github_repo_id: number;
+  owner: string;
+  name: string;
+  full_name: string;
+  default_branch: string;
+  is_private: boolean;
+  monitoring_enabled: boolean;
+  created_at: string;
+}
+
+export interface SyncReposResponse {
+  installation: GitHubInstallationOut;
+  synced_count: number;
+  repositories: RepositoryOut[];
+}
+
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
@@ -126,4 +155,73 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ token: inviteToken }),
     }),
+
+  getGitHubInstallUrl: (token: string, workspaceId: string) =>
+    apiRequest<{ install_url: string }>(
+      `/workspaces/${workspaceId}/github/install-url`,
+      token
+    ),
+
+  listInstallations: (token: string, workspaceId: string) =>
+    apiRequest<GitHubInstallationOut[]>(
+      `/workspaces/${workspaceId}/github/installations`,
+      token
+    ),
+
+  connectGitHubInstallation: (
+    token: string,
+    workspaceId: string,
+    installationId: number
+  ) =>
+    apiRequest<SyncReposResponse>(
+      `/workspaces/${workspaceId}/github/installations/callback`,
+      token,
+      {
+        method: "POST",
+        body: JSON.stringify({ installation_id: installationId }),
+      }
+    ),
+
+  syncInstallation: (
+    token: string,
+    workspaceId: string,
+    installationDbId: string
+  ) =>
+    apiRequest<SyncReposResponse>(
+      `/workspaces/${workspaceId}/github/installations/${installationDbId}/sync`,
+      token,
+      { method: "POST" }
+    ),
+
+  listRepositories: (token: string, workspaceId: string) =>
+    apiRequest<RepositoryOut[]>(`/workspaces/${workspaceId}/repos`, token),
+
+  toggleRepositoryMonitoring: (
+    token: string,
+    workspaceId: string,
+    repoId: string,
+    monitoringEnabled: boolean
+  ) =>
+    apiRequest<RepositoryOut>(
+      `/workspaces/${workspaceId}/repos/${repoId}`,
+      token,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ monitoring_enabled: monitoringEnabled }),
+      }
+    ),
+
+  bulkToggleMonitoring: (
+    token: string,
+    workspaceId: string,
+    monitoringEnabled: boolean
+  ) =>
+    apiRequest<RepositoryOut[]>(
+      `/workspaces/${workspaceId}/repos/bulk-monitoring`,
+      token,
+      {
+        method: "POST",
+        body: JSON.stringify({ monitoring_enabled: monitoringEnabled }),
+      }
+    ),
 };

@@ -39,6 +39,13 @@ class Settings(BaseSettings):
     firebase_project_id: str | None = None
     firebase_service_account_path: str | None = None
 
+    # GitHub App
+    github_app_id: str | None = None
+    github_app_slug: str | None = None
+    github_app_private_key: str | None = None
+    github_app_private_key_path: str | None = None
+    github_webhook_secret: str | None = None
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _parse_cors_origins(cls, value: str | list[str]) -> list[str]:
@@ -61,6 +68,26 @@ class Settings(BaseSettings):
     def migration_database_url(self) -> str:
         """Prefer direct/session pooler URL for Alembic migrations when provided."""
         return self.direct_database_url or self.database_url
+
+    @property
+    def resolved_github_private_key(self) -> str | None:
+        """Return PEM private key from inline env var or file path."""
+        if self.github_app_private_key:
+            val = self.github_app_private_key.strip()
+            if val.endswith(".pem"):
+                key_path = Path(val)
+                if not key_path.is_absolute():
+                    key_path = Path(__file__).resolve().parents[3] / key_path
+                if key_path.exists():
+                    return key_path.read_text(encoding="utf-8")
+            return val.replace("\\n", "\n")
+        if self.github_app_private_key_path:
+            key_path = Path(self.github_app_private_key_path)
+            if not key_path.is_absolute():
+                key_path = Path(__file__).resolve().parents[3] / key_path
+            if key_path.exists():
+                return key_path.read_text(encoding="utf-8")
+        return None
 
 
 @lru_cache

@@ -1,5 +1,6 @@
 """ORM models package — import all models here so Alembic autogenerate discovers them."""
 
+from app.db.models.github import GitHubInstallation, Repository
 from app.db.models.user import User
 from app.db.models.workspace import (
     Workspace,
@@ -9,6 +10,8 @@ from app.db.models.workspace import (
 )
 
 __all__ = [
+    "GitHubInstallation",
+    "Repository",
     "User",
     "Workspace",
     "WorkspaceInvite",

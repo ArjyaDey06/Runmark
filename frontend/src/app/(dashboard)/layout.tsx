@@ -24,7 +24,7 @@ import { Input } from "@/components/ui/input";
 
 const NAV_ITEMS = [
   { href: "/", label: "Overview", icon: LayoutDashboard, ready: true },
-  { href: "/repos", label: "Repositories", icon: FolderGit2, ready: false },
+  { href: "/repos", label: "Repositories", icon: FolderGit2, ready: true },
   { href: "/runs", label: "Workflow Runs", icon: Activity, ready: false },
   { href: "/incidents", label: "Incidents", icon: AlertTriangle, ready: false },
   { href: "/settings", label: "Team & Settings", icon: Settings, ready: true },
