@@ -1,24 +1,31 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono, Instrument_Serif } from "next/font/google";
 import { AuthProvider } from "@/components/auth-provider";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
+const serif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-serif",
+});
 
 export const metadata: Metadata = {
-  title: "Runmark — Know Why The Workflow Broke",
+  title: "Runmark — Every red build explains itself",
   description:
-    "Monitor GitHub Actions workflows, detect failures, and uncover evidence-backed root causes.",
+    "Monitor GitHub Actions workflows, detect failures, and get evidence-backed root causes with verified log citations.",
 };
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${mono.variable}`}>
+    <html
+      lang="en"
+      className={`${inter.variable} ${mono.variable} ${serif.variable}`}
+    >
       <body className="font-sans antialiased bg-[#faf8f5] text-[#181715]">
         <AuthProvider>{children}</AuthProvider>
       </body>
