@@ -57,7 +57,7 @@ infra/      Supabase PostgreSQL · Redis (docker-compose) · GitHub App · Groq 
 - [x] **Milestone 1:** FastAPI foundation, Supabase async SQLAlchemy, Alembic (`users`, `workspaces`, `workspace_memberships`, `workspace_invites`)
 - [x] **Milestone 2:** Firebase Auth (Google + Email/Password), Personal Workspace auto-creation, Team RBAC & invites, polished Next.js UI shell
 - [x] **Milestone 3:** GitHub App integration, installation linking, repo sync & monitoring toggles (`/repos`, `/github/callback`)
-- [ ] **Milestone 4:** Idempotent GitHub webhooks (`workflow_run`, `workflow_job`) & live `smee.io` testing
+- [x] **Milestone 4:** Idempotent GitHub webhooks (`workflow_run`, `workflow_job`) & live `smee.io` testing
 - [ ] **Milestone 5:** ARQ background worker, log slicer, Groq/Ollama investigator & citation verifier
 - [ ] **Milestone 6:** Per-destination notifications (Discord Webhooks + Resend Email)
 - [ ] **Milestone 7:** Full analytics dashboard (Recharts) & incident evidence viewer

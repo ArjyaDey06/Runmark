@@ -70,6 +70,50 @@ export interface SyncReposResponse {
   repositories: RepositoryOut[];
 }
 
+export interface FailedStepOut {
+  number: number | null;
+  name: string | null;
+  conclusion: string | null;
+}
+
+export interface WorkflowJobOut {
+  id: string;
+  github_job_id: number;
+  name: string;
+  status: string;
+  conclusion: string | null;
+  failed_steps: FailedStepOut[] | null;
+  html_url: string;
+  started_at: string | null;
+  completed_at: string | null;
+}
+
+export interface WorkflowRunSummaryOut {
+  id: string;
+  workspace_id: string;
+  repository_id: string;
+  repository_full_name: string;
+  github_run_id: number;
+  workflow_name: string;
+  run_number: number;
+  run_attempt: number;
+  event: string;
+  status: string;
+  conclusion: string | null;
+  head_branch: string | null;
+  head_sha: string | null;
+  commit_message: string | null;
+  actor_login: string | null;
+  html_url: string;
+  started_at: string | null;
+  completed_at: string | null;
+  created_at: string;
+}
+
+export interface WorkflowRunDetailOut extends WorkflowRunSummaryOut {
+  jobs: WorkflowJobOut[];
+}
+
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
@@ -223,5 +267,26 @@ export const api = {
         method: "POST",
         body: JSON.stringify({ monitoring_enabled: monitoringEnabled }),
       }
+    ),
+
+  listRuns: (
+    token: string,
+    workspaceId: string,
+    params?: { conclusion?: string; repositoryId?: string }
+  ) => {
+    const qs = new URLSearchParams();
+    if (params?.conclusion) qs.set("conclusion", params.conclusion);
+    if (params?.repositoryId) qs.set("repository_id", params.repositoryId);
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return apiRequest<WorkflowRunSummaryOut[]>(
+      `/workspaces/${workspaceId}/runs${suffix}`,
+      token
+    );
+  },
+
+  getRunDetail: (token: string, workspaceId: string, runId: string) =>
+    apiRequest<WorkflowRunDetailOut>(
+      `/workspaces/${workspaceId}/runs/${runId}`,
+      token
     ),
 };

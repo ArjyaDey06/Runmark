@@ -1,8 +1,21 @@
-"""Security helpers for invite tokens and workspace slugs."""
+"""Security helpers for invite tokens, workspace slugs, and webhook signatures."""
 
 import hashlib
+import hmac
 import re
 import secrets
+
+
+def verify_github_webhook_signature(
+    raw_body: bytes, signature_header: str | None, secret: str
+) -> bool:
+    """Verify GitHub X-Hub-Signature-256 HMAC-SHA256 header in constant time."""
+    if not signature_header or not signature_header.startswith("sha256="):
+        return False
+    expected = "sha256=" + hmac.new(
+        secret.encode("utf-8"), raw_body, hashlib.sha256
+    ).hexdigest()
+    return hmac.compare_digest(expected, signature_header)
 
 
 def generate_invite_token() -> tuple[str, str]:
