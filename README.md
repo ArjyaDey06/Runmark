@@ -35,13 +35,20 @@ When GitHub sends a webhook, Runmark verifies its signature, ignores duplicate d
 
 ---
 
-## Stack & Structure
+## Tech Stack & What Each Tool Does
 
-```text
-backend/    FastAPI · Pydantic v2 · SQLAlchemy 2 (async) · Alembic · ARQ · Firebase Auth
-frontend/   Next.js App Router · TypeScript · Tailwind CSS · Recharts · Firebase Web SDK
-infra/      Supabase PostgreSQL · Redis (docker-compose) · GitHub App · Groq / Ollama
-```
+| Layer | Technology | Role in Runmark |
+| :--- | :--- | :--- |
+| **Frontend** | Next.js (App Router) + TypeScript | Powers the landing page and console UI with type-safe API calls |
+| **Styling & Charts** | Tailwind CSS + Recharts | Warm editorial UI and 14-day workflow activity / failure charts |
+| **Auth** | Firebase Auth (Google + Email/Password) | Handles user sign-in on the frontend; ID tokens are verified server-side |
+| **Backend API** | Python + FastAPI + Pydantic v2 | Serves REST endpoints, validates schemas, and verifies GitHub webhooks |
+| **Database & ORM** | Supabase (PostgreSQL) + SQLAlchemy 2 (async) | Stores users, workspaces, repos, workflow runs, jobs, and incidents |
+| **Migrations** | Alembic | Tracks and applies versioned database schema changes safely |
+| **Background Queue** | Redis + ARQ | Runs log fetching, AI analysis, and notifications without blocking webhooks |
+| **GitHub Integration** | GitHub App + Webhooks + REST API | Authenticates per workspace, receives run/job events, and downloads job logs |
+| **AI Investigation** | Groq API (default) / Ollama (local) | Generates structured root-cause diagnoses via direct `httpx` (no LangChain) |
+| **Notifications** | Discord Webhooks + Resend (Email) | Sends deduplicated failure alerts with run links to team destinations |
 
 ### Why it’s built this way
 - **Real identity verification:** Firebase Auth (Google + Email/Password) is verified server-side against Google’s public certificates — the backend never trusts user info sent by the browser.
