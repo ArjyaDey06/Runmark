@@ -1,6 +1,54 @@
+<div align="center">
+
+<img src="frontend/public/runmark%20logo.png" alt="Runmark logo" width="84" style="border-radius: 18px;" />
+
 # Runmark
 
-**Runmark** watches your GitHub Actions workflows (and future deployment providers), catches failures the moment they happen, and explains **why** they broke — backed by verbatim log citations and concrete fixes.
+**Every red build explains itself.**
+
+Monitor GitHub Actions workflows, catch failures the moment they happen,<br />
+and get root-cause reports where every claim is verified against the real job log.
+
+![Python](https://img.shields.io/badge/python-3.11+-181715?style=flat-square&logo=python&logoColor=white)
+![Next.js](https://img.shields.io/badge/next.js-15-181715?style=flat-square&logo=next.js&logoColor=white)
+![FastAPI](https://img.shields.io/badge/fastapi-async-286646?style=flat-square&logo=fastapi&logoColor=white)
+![Redis](https://img.shields.io/badge/redis_+_arq-queue-d95338?style=flat-square&logo=redis&logoColor=white)
+![License](https://img.shields.io/badge/phase-1_live-286646?style=flat-square)
+
+[Live demo](https://runmarkdev.vercel.app) · [Quick start](#quick-start) · [How it works](#how-it-works) · [AI investigator](#the-ai-investigator) · [Every screen](#every-screen) · [Commands](#commands--why-you-run-them)
+
+</div>
+
+---
+
+## Why Runmark
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <strong>Verified ingestion</strong><br /><br />
+      GitHub <code>workflow_run</code> and <code>workflow_job</code> webhooks are HMAC-SHA256 verified, deduplicated by delivery ID, and stored safely under concurrent delivery.
+    </td>
+    <td width="33%" valign="top">
+      <strong>A cause, with proof</strong><br /><br />
+      Every failed run is investigated asynchronously. Every quoted log line is matched verbatim against the ANSI-stripped job log — ungrounded claims are downgraded to inconclusive.
+    </td>
+    <td width="33%" valign="top">
+      <strong>Personal &amp; team-ready</strong><br /><br />
+      Firebase Auth (Google &amp; Email/Password), auto-created personal workspaces, team workspaces with RBAC, per-repo toggles, and deduplicated Email, Slack &amp; Discord alerts.
+    </td>
+  </tr>
+</table>
+
+---
+
+## Try the live demo
+
+Visit **[runmarkdev.vercel.app](https://runmarkdev.vercel.app)** and click **Try the live demo** — no sign-up or GitHub App install required.
+
+- **Pre-seeded sample workspace (`Acme Engineering`):** Explore 4 sample repos, 14 days of workflow activity charts, verified root-cause reports, and an `inconclusive` example showing the citation verifier catching an ungrounded claim.
+- **Simulate Failed Run:** Click the button in the top demo bar to trigger a simulated failure and jump straight into its AI investigation report.
+- **Zero backend cost:** Demo mode runs entirely in browser memory, so it loads instantly with no cold-start delay and never touches Groq or Postgres.
 
 ---
 
@@ -10,16 +58,16 @@
 flowchart LR
     subgraph Sources
         GH["GitHub Actions<br/>webhooks & logs"]
-        DEP["Future:<br/>Deployment providers"]
+        DEP["Phase 2:<br/>Deployment providers"]
     end
 
     WH["Verify signature<br/>dedup delivery · enqueue"]
-    WQ["Redis + ARQ<br/>idempotent worker"]
+    WQ["Redis + ARQ<br/>background worker"]
     LOG["Fetch job logs<br/>slice error windows"]
-    AI["Groq / Ollama<br/>structured investigator"]
+    AI["Groq / Ollama<br/>structured JSON"]
     VER["Citation verifier<br/>check verbatim quotes"]
     DB[("Supabase<br/>PostgreSQL")]
-    ALERT["Discord & Email<br/>per-destination dedup"]
+    ALERT["Email · Slack · Discord<br/>per-destination dedup"]
     UI["Next.js Console<br/>Runs · Incidents · Charts"]
 
     GH --> WH
@@ -31,56 +79,74 @@ flowchart LR
     DB --> UI
 ```
 
-When GitHub sends a webhook, Runmark verifies its signature, ignores duplicate deliveries, and saves the run state immediately. Downloading logs, running the AI investigation, verifying citations, and sending alerts all happen asynchronously in a background worker — so slow external APIs or retries never block ingestion.
+Webhook ingestion returns immediately. Downloading job logs, slicing error windows, running the AI investigation, verifying citations, and dispatching alerts all happen asynchronously in the ARQ worker — so slow external APIs or retries never block ingestion.
 
 ---
 
-## Tech Stack & What Each Tool Does
+## The AI investigator
+
+- **Swappable models (no LangChain):** Direct `httpx` calls to **Groq** (default) or local **Ollama** (`AI_PROVIDER=ollama`), returning strict JSON (`category`, `summary`, `root_cause`, `next_action`, `confidence`, `citations`).
+- **Deterministic log slicing:** ANSI escape codes are stripped and numbered windows around failing steps are extracted before calling the model.
+- **Verbatim citation verifier:** A pure Python check matches every quoted excerpt against the fetched job log. No second LLM grading the first.
+- **Honest inconclusive fallback:** If a log is missing or none of the model's citations verify verbatim, the incident is downgraded to `inconclusive` and capped in confidence rather than presenting a guess.
+
+---
+
+## Every screen
+
+| Screen | Route | What it does |
+| :--- | :--- | :--- |
+| **Landing & Demo** | `/` | Editorial pitch, animated live-loop preview, 1-click **Try the live demo**, and Google Sign-In |
+| **Overview** | `/` *(signed in / demo)* | Interactive KPI strip, 14-day Recharts activity & failure-category charts, repo health cards, and latest runs |
+| **Workflow Runs** | `/runs` | Filterable (`All / Failed / Passed`) and searchable feed of GitHub Actions runs |
+| **Run Detail** | `/runs/[id]` | Per-job status, failed steps, AI summary card, and **Re-investigate** trigger |
+| **Incidents** | `/incidents` | Searchable investigation reports with `Verified / Inconclusive` filters and confidence badges |
+| **Incident Detail** | `/incidents/[id]` | Root cause, suggested fix, confidence score, and line-cited log evidence |
+| **Repositories** | `/repos` | GitHub App linking, repo sync, per-repo monitoring toggles, bulk actions, and workspace removal |
+| **Team & Settings** | `/settings` | Workspace members, RBAC roles (`owner`, `admin`, `member`), invite tokens, and Email/Slack/Discord alert destinations |
+
+---
+
+## Tech stack & what each tool does
 
 | Layer | Technology | Role in Runmark |
 | :--- | :--- | :--- |
-| **Frontend** | Next.js (App Router) + TypeScript | Powers the landing page and console UI with type-safe API calls |
-| **Styling & Charts** | Tailwind CSS + Recharts | Warm editorial UI and 14-day workflow activity / failure charts |
-| **Auth** | Firebase Auth (Google + Email/Password) | Handles user sign-in on the frontend; ID tokens are verified server-side |
-| **Backend API** | Python + FastAPI + Pydantic v2 | Serves REST endpoints, validates schemas, and verifies GitHub webhooks |
-| **Database & ORM** | Supabase (PostgreSQL) + SQLAlchemy 2 (async) | Stores users, workspaces, repos, workflow runs, jobs, and incidents |
-| **Migrations** | Alembic | Tracks and applies versioned database schema changes safely |
-| **Background Queue** | Redis + ARQ | Runs log fetching, AI analysis, and notifications without blocking webhooks |
-| **GitHub Integration** | GitHub App + Webhooks + REST API | Authenticates per workspace, receives run/job events, and downloads job logs |
-| **AI Investigation** | Groq API (default) / Ollama (local) | Generates structured root-cause diagnoses via direct `httpx` (no LangChain) |
-| **Notifications** | Discord Webhooks + Resend (Email) | Sends deduplicated failure alerts with run links to team destinations |
-
-### Why it’s built this way
-- **Real identity verification:** Firebase Auth (Google + Email/Password) is verified server-side against Google’s public certificates — the backend never trusts user info sent by the browser.
-- **Personal first, team-ready:** Every user gets a Personal Workspace automatically on sign-in, and can create or join Team Workspaces with `owner`, `admin`, and `member` permissions.
-- **Scoped GitHub access:** A GitHub App (RS256 JWT + short-lived installation tokens) lets each workspace choose exactly which repositories to monitor.
-- **Evidence-bound AI (no LangChain):** Direct `httpx` calls to Groq (default) or local Ollama return structured JSON verdicts, and a deterministic Python verifier checks every quoted line against the actual job logs — refusing to guess when evidence is missing.
-- **Built to grow:** GitHub workflow ingestion is kept separate from future deployment-provider events while sharing the same investigation and alerting pipeline.
+| **Frontend** | Next.js 15 (App Router) + TypeScript | Landing page, console UI, interactive demo mode, and type-safe API client |
+| **Styling & Charts** | Tailwind CSS + Recharts | Warm editorial light UI (responsive mobile drawer) and 14-day analytics charts |
+| **Auth** | Firebase Auth (Google + Email/Password) | Frontend sign-in; ID tokens are verified server-side against Google certificates |
+| **Backend API** | Python 3.11 + FastAPI + Pydantic v2 | REST API, schema validation, workspace RBAC, and HMAC webhook verification |
+| **Database & ORM** | Supabase (PostgreSQL) + SQLAlchemy 2 (async) | Stores users, workspaces, repos, runs, jobs, incidents, citations, and alerts |
+| **Migrations** | Alembic | Versioned schema migrations |
+| **Background Queue** | Redis + ARQ | Runs log fetching, AI analysis, and notifications asynchronously |
+| **GitHub Integration** | GitHub App + Webhooks + REST API | RS256 JWT auth, per-workspace installation linking, webhooks, and log downloads |
+| **AI Investigation** | Groq API (default) / Ollama (local) | Structured root-cause diagnosis via direct `httpx` |
+| **Notifications** | Resend (Email) + Slack + Discord Webhooks | Per-destination deduplicated alerts with incident links |
 
 ---
 
-## Progress
+## Production architecture
 
-- [x] **Milestone 1:** FastAPI foundation, Supabase async SQLAlchemy, Alembic (`users`, `workspaces`, `workspace_memberships`, `workspace_invites`)
-- [x] **Milestone 2:** Firebase Auth (Google + Email/Password), Personal Workspace auto-creation, Team RBAC & invites
-- [x] **Milestone 3:** GitHub App integration, installation linking, repo sync & monitoring toggles (`/repos`, `/github/callback`)
-- [x] **Milestone 4:** Idempotent GitHub webhooks (`workflow_run`, `workflow_job`) & live `smee.io` ingestion (`/runs`)
-- [x] **Milestone 5:** Redis + ARQ background worker, log slicer, Groq/Ollama investigator, citation verifier (`/incidents`) & Recharts analytics
-- [x] **Milestone 6:** Per-destination notifications (Discord Webhooks + Resend Email)
-- [x] **Milestone 7:** Final dashboard polish & end-to-end verification
+| Component | Host | Notes |
+| :--- | :--- | :--- |
+| **Frontend** | Vercel | `frontend/` root directory → `https://runmarkdev.vercel.app` |
+| **API Server** | Railway | `backend/Dockerfile` (`uvicorn app.main:app`) → `https://runmark-production.up.railway.app` |
+| **ARQ Worker** | Railway | Same `backend/Dockerfile` with Start Command `python -m arq app.workers.settings.WorkerSettings` |
+| **PostgreSQL** | Supabase | `eu-west-1` (Ireland) |
+| **Redis** | Upstash | `eu-west-1` (Ireland), TLS `rediss://` URL |
 
 ---
 
-## Quickstart
+## Quick start
 
 ### 1. Environment
 Copy `.env.example` to `.env` at the repo root and fill in:
 - `DATABASE_URL` (Supabase PostgreSQL URI)
 - `FIREBASE_PROJECT_ID` & `NEXT_PUBLIC_FIREBASE_*` (Firebase Web App)
-- `GITHUB_APP_ID`, `GITHUB_APP_SLUG`, `GITHUB_APP_PRIVATE_KEY_PATH`, `GITHUB_WEBHOOK_SECRET`
+- `GITHUB_APP_ID`, `GITHUB_APP_SLUG`, `GITHUB_APP_PRIVATE_KEY_PATH` (or `GITHUB_APP_PRIVATE_KEY`), `GITHUB_WEBHOOK_SECRET`
 - `GROQ_API_KEY` (or set `AI_PROVIDER=ollama` for local models)
+- `RESEND_API_KEY` & `EMAIL_FROM` (optional, for email alerts)
 
-### 2. Backend & Background Worker
+### 2. Backend & background worker
 ```powershell
 # Terminal 1: FastAPI
 cd backend
@@ -91,7 +157,7 @@ python -m pytest -v
 python -m alembic upgrade head
 python -m uvicorn app.main:app --reload
 
-# Terminal 2: Redis + ARQ Worker (requires Docker)
+# Terminal 2: Redis + ARQ worker (requires Docker)
 docker compose up -d
 cd backend
 .\.venv\Scripts\Activate.ps1
@@ -105,16 +171,16 @@ cd frontend
 npm install
 npm run dev
 ```
-App URL: `http://localhost:3000`
+App URL: `http://localhost:3000` *(uses Turbopack in dev)*
 
-### 4. Local Webhook Tunnel (Dev Only)
+### 4. Local webhook tunnel (dev only)
 ```powershell
 npx smee-client -u https://smee.io/<your-channel> -t http://localhost:8000/api/v1/webhooks/github
 ```
 
 ---
 
-## Commands & Why You Run Them
+## Commands & why you run them
 
 | Command | Where | Why |
 | :--- | :--- | :--- |
@@ -127,3 +193,17 @@ npx smee-client -u https://smee.io/<your-channel> -t http://localhost:8000/api/v
 | `python -m alembic upgrade head` | `backend/` | Applies any new database migrations to Supabase PostgreSQL |
 | `npm run build` | `frontend/` | Checks TypeScript types and builds the production Next.js bundle |
 | `docker compose down` | `Runmark/` | Cleanly stops the Redis container when pausing for the day |
+
+---
+
+## Status
+
+- **Phase 1 (Complete & Live):** GitHub Actions monitoring, idempotent webhooks, Redis + ARQ investigation worker, deterministic citation verifier, multi-workspace RBAC, Recharts analytics, Email/Slack/Discord alerts, and zero-login interactive demo mode.
+- **Phase 2 (Planned):** Deployment-provider connectors (Vercel, Railway, Render) feeding into the same investigation and alerting pipeline.
+
+---
+
+## Acknowledgements
+
+Runmark is heavily inspired by **[Opscend](https://github.com/abhi2k4/opscend)** ([opscend.abhishekthormothe.in](https://opscend.abhishekthormothe.in/)) — an open-source deployment investigator built by my senior [Abhishek Thormothe](https://abhishekthormothe.in/) that sparked the design and evidence-first philosophy behind this project.
+
