@@ -16,6 +16,11 @@ export const metadata: Metadata = {
   title: "Runmark — Every red build explains itself",
   description:
     "Monitor GitHub Actions workflows, detect failures, and get evidence-backed root causes with verified log citations.",
+  icons: {
+    icon: [{ url: "/runmark%20logo.png", type: "image/png" }],
+    shortcut: "/runmark%20logo.png",
+    apple: "/runmark%20logo.png",
+  },
 };
 
 export default function RootLayout({
