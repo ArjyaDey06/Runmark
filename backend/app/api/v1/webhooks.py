@@ -72,19 +72,16 @@ async def receive_github_webhook(
         )
     )
 
+    incident_ids_to_enqueue: list[str] = []
     if x_github_event == "ping":
         outcome = {"status": "pong"}
     elif x_github_event == "workflow_run":
         outcome = await github_webhooks.handle_workflow_run_event(session, payload)
-        # On failed workflow run, create/reset Incident and enqueue background investigation
-        if (
-            outcome.get("status") == "processed"
-            and outcome.get("conclusion") in ("failure", "timed_out")
-            and outcome.get("workflow_run_id")
-        ):
+        for run_id_str in outcome.get("failed_run_ids") or []:
             import uuid
+            from app.db.models import WorkflowRun
 
-            run_uuid = uuid.UUID(outcome["workflow_run_id"])
+            run_uuid = uuid.UUID(run_id_str)
             existing_inc = (
                 await session.execute(
                     select(Incident).where(
@@ -94,8 +91,6 @@ async def receive_github_webhook(
                 )
             ).scalar_one_or_none()
             if existing_inc is None:
-                from app.db.models import WorkflowRun
-
                 wf_run = (
                     await session.execute(
                         select(WorkflowRun).where(WorkflowRun.id == run_uuid)
@@ -109,6 +104,7 @@ async def receive_github_webhook(
                 )
                 session.add(existing_inc)
                 await session.flush()
+            incident_ids_to_enqueue.append(str(existing_inc.id))
             outcome["incident_id"] = str(existing_inc.id)
     elif x_github_event == "workflow_job":
         outcome = await github_webhooks.handle_workflow_job_event(session, payload)
@@ -121,9 +117,11 @@ async def receive_github_webhook(
 
     await session.commit()
 
-    if outcome.get("incident_id"):
-        outcome["enqueued"] = await enqueue_workflow_investigation(
-            outcome["incident_id"]
-        )
+    if incident_ids_to_enqueue:
+        results = [
+            await enqueue_workflow_investigation(inc_id)
+            for inc_id in incident_ids_to_enqueue
+        ]
+        outcome["enqueued"] = all(results)
 
     return {"delivery_id": x_github_delivery, "event": x_github_event, **outcome}

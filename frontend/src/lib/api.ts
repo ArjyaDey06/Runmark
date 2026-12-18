@@ -283,6 +283,9 @@ export const api = {
       token
     ),
 
+  listMyInstallations: (token: string) =>
+    apiRequest<GitHubInstallationOut[]>(`/github/my-installations`, token),
+
   connectGitHubInstallation: (
     token: string,
     workspaceId: string,
@@ -325,6 +328,11 @@ export const api = {
         body: JSON.stringify({ monitoring_enabled: monitoringEnabled }),
       }
     ),
+
+  deleteRepository: (token: string, workspaceId: string, repoId: string) =>
+    apiRequest<void>(`/workspaces/${workspaceId}/repos/${repoId}`, token, {
+      method: "DELETE",
+    }),
 
   bulkToggleMonitoring: (
     token: string,

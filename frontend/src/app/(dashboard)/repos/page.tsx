@@ -9,6 +9,7 @@ import {
   RefreshCw,
   Search,
   ExternalLink,
+  Trash2,
 } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import {
@@ -26,6 +27,9 @@ export default function RepositoriesPage() {
   const [installations, setInstallations] = useState<GitHubInstallationOut[]>(
     []
   );
+  const [availableInstallations, setAvailableInstallations] = useState<
+    GitHubInstallationOut[]
+  >([]);
   const [repos, setRepos] = useState<RepositoryOut[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -43,12 +47,14 @@ export default function RepositoriesPage() {
     try {
       const token = await getToken();
       if (!token) return;
-      const [instList, repoList] = await Promise.all([
+      const [instList, repoList, myInsts] = await Promise.all([
         api.listInstallations(token, activeWorkspace.id),
         api.listRepositories(token, activeWorkspace.id),
+        api.listMyInstallations(token),
       ]);
       setInstallations(instList);
       setRepos(repoList);
+      setAvailableInstallations(myInsts);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Failed to load repositories."
@@ -123,6 +129,29 @@ export default function RepositoriesPage() {
     }
   }
 
+  async function handleLinkExisting(installationId: number) {
+    if (!activeWorkspace || !canManage) return;
+    setSyncing(true);
+    setError(null);
+    try {
+      const token = await getToken();
+      if (!token) return;
+      const res = await api.connectGitHubInstallation(
+        token,
+        activeWorkspace.id,
+        installationId
+      );
+      setInstallations([res.installation]);
+      setRepos(res.repositories);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to link GitHub installation."
+      );
+    } finally {
+      setSyncing(false);
+    }
+  }
+
   async function handleBulk(enable: boolean) {
     if (!activeWorkspace || !canManage) return;
     setSyncing(true);
@@ -138,6 +167,45 @@ export default function RepositoriesPage() {
       setRepos(updated);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Bulk update failed.");
+    } finally {
+      setSyncing(false);
+    }
+  }
+
+  async function handleDeleteRepo(repo: RepositoryOut) {
+    if (!activeWorkspace || !canManage) return;
+    setTogglingId(repo.id);
+    setError(null);
+    try {
+      const token = await getToken();
+      if (!token) return;
+      await api.deleteRepository(token, activeWorkspace.id, repo.id);
+      setRepos((prev) => prev.filter((r) => r.id !== repo.id));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to remove repository.");
+    } finally {
+      setTogglingId(null);
+    }
+  }
+
+  async function handleLinkExisting(installationId: number) {
+    if (!activeWorkspace || !canManage) return;
+    setSyncing(true);
+    setError(null);
+    try {
+      const token = await getToken();
+      if (!token) return;
+      const res = await api.connectGitHubInstallation(
+        token,
+        activeWorkspace.id,
+        installationId
+      );
+      setInstallations([res.installation]);
+      setRepos(res.repositories);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to link GitHub installation."
+      );
     } finally {
       setSyncing(false);
     }
@@ -256,6 +324,25 @@ export default function RepositoriesPage() {
                 Install the Runmark GitHub App on your account and select your
                 repositories to start monitoring GitHub Actions.
               </p>
+              {canManage &&
+                installations.length === 0 &&
+                availableInstallations.length > 0 && (
+                  <div className="pt-2 flex flex-wrap justify-center gap-2">
+                    {availableInstallations.map((inst) => (
+                      <Button
+                        key={inst.installation_id}
+                        variant="secondary"
+                        size="sm"
+                        disabled={syncing}
+                        onClick={() => handleLinkExisting(inst.installation_id)}
+                      >
+                        {syncing
+                          ? "Linking..."
+                          : `Link existing @${inst.account_login}`}
+                      </Button>
+                    ))}
+                  </div>
+                )}
             </div>
           ) : (
             <div className="divide-y divide-[#efeae1]">
@@ -287,26 +374,38 @@ export default function RepositoriesPage() {
                   </div>
 
                   {canManage && (
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={repo.monitoring_enabled}
-                      disabled={togglingId === repo.id}
-                      onClick={() => handleToggle(repo)}
-                      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#286646]/30 disabled:opacity-50 ${
-                        repo.monitoring_enabled
-                          ? "bg-[#286646]"
-                          : "bg-[#d5cfc3]"
-                      }`}
-                    >
-                      <span
-                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 ${
+                    <div className="flex items-center gap-3 shrink-0">
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={repo.monitoring_enabled}
+                        disabled={togglingId === repo.id}
+                        onClick={() => handleToggle(repo)}
+                        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#286646]/30 disabled:opacity-50 ${
                           repo.monitoring_enabled
-                            ? "translate-x-5"
-                            : "translate-x-0"
+                            ? "bg-[#286646]"
+                            : "bg-[#d5cfc3]"
                         }`}
-                      />
-                    </button>
+                      >
+                        <span
+                          className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 ${
+                            repo.monitoring_enabled
+                              ? "translate-x-5"
+                              : "translate-x-0"
+                          }`}
+                        />
+                      </button>
+                      <Button
+                        type="button"
+                        variant="danger"
+                        size="sm"
+                        disabled={togglingId === repo.id}
+                        onClick={() => handleDeleteRepo(repo)}
+                        title="Remove repository from this workspace"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
                   )}
                 </div>
               ))}

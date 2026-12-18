@@ -9,6 +9,7 @@ from sqlalchemy import (
     Integer,
     JSON,
     String,
+    UniqueConstraint,
     func,
 )
 from sqlalchemy.dialects.postgresql import UUID
@@ -39,6 +40,11 @@ class WorkflowRun(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     """A GitHub Actions workflow execution for a monitored repository."""
 
     __tablename__ = "workflow_runs"
+    __table_args__ = (
+        UniqueConstraint(
+            "workspace_id", "github_run_id", name="uq_workflow_runs_workspace_run"
+        ),
+    )
 
     workspace_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
@@ -53,7 +59,7 @@ class WorkflowRun(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         index=True,
     )
     github_run_id: Mapped[int] = mapped_column(
-        BigInteger, unique=True, index=True, nullable=False
+        BigInteger, index=True, nullable=False
     )
     workflow_name: Mapped[str] = mapped_column(String(255), nullable=False)
     run_number: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
@@ -82,6 +88,11 @@ class WorkflowJob(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     """Individual job within a GitHub Actions workflow run."""
 
     __tablename__ = "workflow_jobs"
+    __table_args__ = (
+        UniqueConstraint(
+            "workflow_run_id", "github_job_id", name="uq_workflow_jobs_run_job"
+        ),
+    )
 
     workflow_run_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
@@ -90,7 +101,7 @@ class WorkflowJob(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         index=True,
     )
     github_job_id: Mapped[int] = mapped_column(
-        BigInteger, unique=True, index=True, nullable=False
+        BigInteger, index=True, nullable=False
     )
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="queued")

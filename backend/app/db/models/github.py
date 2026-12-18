@@ -12,6 +12,13 @@ class GitHubInstallation(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     """Links a GitHub App installation to a Runmark workspace."""
 
     __tablename__ = "github_installations"
+    __table_args__ = (
+        UniqueConstraint(
+            "workspace_id",
+            "installation_id",
+            name="uq_github_installations_workspace_inst",
+        ),
+    )
 
     workspace_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
@@ -20,7 +27,7 @@ class GitHubInstallation(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         index=True,
     )
     installation_id: Mapped[int] = mapped_column(
-        BigInteger, unique=True, index=True, nullable=False
+        BigInteger, index=True, nullable=False
     )
     account_login: Mapped[str] = mapped_column(String(255), nullable=False)
     account_type: Mapped[str] = mapped_column(String(64), nullable=False, default="User")

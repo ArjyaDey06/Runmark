@@ -111,14 +111,24 @@ async def test_github_installation_sync_and_monitoring_toggles(
         assert bulk_resp.status_code == 200
         assert all(r["monitoring_enabled"] is True for r in bulk_resp.json())
 
-    # Another user's workspace cannot claim the same installation_id
+    # Another workspace can also link the same GitHub App installation cleanly
     bob = FirebaseIdentity(
         uid="fb-gh-bob", email="gh-bob@example.com", email_verified=True, name="Bob"
     )
     async with _make_client(db_session, bob) as ac_bob:
         bob_ws_id = (await ac_bob.post("/api/v1/auth/session")).json()["workspaces"][0]["id"]
-        conflict = await ac_bob.post(
+        shared = await ac_bob.post(
             f"/api/v1/workspaces/{bob_ws_id}/github/installations/callback",
             json={"installation_id": 999001},
         )
-        assert conflict.status_code == 409
+        assert shared.status_code == 200
+        assert shared.json()["synced_count"] == 2
+
+        # Delete one repo from Bob's workspace only
+        bob_repo_id = shared.json()["repositories"][0]["id"]
+        del_resp = await ac_bob.delete(
+            f"/api/v1/workspaces/{bob_ws_id}/repos/{bob_repo_id}"
+        )
+        assert del_resp.status_code == 204
+        bob_list = (await ac_bob.get(f"/api/v1/workspaces/{bob_ws_id}/repos")).json()
+        assert len(bob_list) == 1

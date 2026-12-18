@@ -7,10 +7,11 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
-from app.core.deps import require_workspace_role
+from app.core.deps import get_current_user, require_workspace_role
 from app.db.models import (
     GitHubInstallation,
     Repository,
+    User,
     WorkspaceMembership,
     WorkspaceRole,
 )
@@ -26,7 +27,34 @@ from app.schemas.github import (
 )
 from app.services import github_app
 
-router = APIRouter(prefix="/workspaces/{workspace_id}", tags=["github"])
+router = APIRouter(tags=["github"])
+
+
+@router.get("/github/my-installations", response_model=list[GitHubInstallationOut])
+async def list_my_accessible_installations(
+    current_user: User = Depends(get_current_user),
+    session: AsyncSession = Depends(get_db_session),
+) -> list[GitHubInstallationOut]:
+    """List GitHub App installations already connected in any workspace the user owns/admins."""
+    rows = await session.execute(
+        select(GitHubInstallation)
+        .join(
+            WorkspaceMembership,
+            WorkspaceMembership.workspace_id == GitHubInstallation.workspace_id,
+        )
+        .where(
+            WorkspaceMembership.user_id == current_user.id,
+            WorkspaceMembership.role.in_([WorkspaceRole.OWNER, WorkspaceRole.ADMIN]),
+        )
+        .order_by(GitHubInstallation.created_at.desc())
+    )
+    seen: set[int] = set()
+    unique: list[GitHubInstallationOut] = []
+    for inst in rows.scalars().all():
+        if inst.installation_id not in seen:
+            seen.add(inst.installation_id)
+            unique.append(GitHubInstallationOut.model_validate(inst))
+    return unique
 
 
 async def _sync_installation_repos(
@@ -84,7 +112,10 @@ async def _sync_installation_repos(
     return list(refreshed.scalars().all())
 
 
-@router.get("/github/install-url", response_model=GitHubInstallUrlOut)
+@router.get(
+    "/workspaces/{workspace_id}/github/install-url",
+    response_model=GitHubInstallUrlOut,
+)
 async def get_github_install_url(
     workspace_id: uuid.UUID,
     _: WorkspaceMembership = Depends(
@@ -104,7 +135,10 @@ async def get_github_install_url(
     return GitHubInstallUrlOut(install_url=url)
 
 
-@router.get("/github/installations", response_model=list[GitHubInstallationOut])
+@router.get(
+    "/workspaces/{workspace_id}/github/installations",
+    response_model=list[GitHubInstallationOut],
+)
 async def list_installations(
     workspace_id: uuid.UUID,
     _: WorkspaceMembership = Depends(require_workspace_role()),
@@ -118,7 +152,10 @@ async def list_installations(
     return [GitHubInstallationOut.model_validate(i) for i in result.scalars().all()]
 
 
-@router.post("/github/installations/callback", response_model=SyncReposResponse)
+@router.post(
+    "/workspaces/{workspace_id}/github/installations/callback",
+    response_model=SyncReposResponse,
+)
 async def connect_github_installation(
     workspace_id: uuid.UUID,
     payload: GitHubInstallationCallbackRequest,
@@ -129,15 +166,11 @@ async def connect_github_installation(
 ) -> SyncReposResponse:
     existing_result = await session.execute(
         select(GitHubInstallation).where(
-            GitHubInstallation.installation_id == payload.installation_id
+            GitHubInstallation.workspace_id == workspace_id,
+            GitHubInstallation.installation_id == payload.installation_id,
         )
     )
     installation = existing_result.scalar_one_or_none()
-    if installation is not None and installation.workspace_id != workspace_id:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="This GitHub App installation is already connected to another workspace.",
-        )
 
     try:
         info = await github_app.get_installation_info(payload.installation_id)
@@ -182,7 +215,7 @@ async def connect_github_installation(
 
 
 @router.post(
-    "/github/installations/{installation_db_id}/sync",
+    "/workspaces/{workspace_id}/github/installations/{installation_db_id}/sync",
     response_model=SyncReposResponse,
 )
 async def sync_installation(
@@ -225,7 +258,7 @@ async def sync_installation(
     )
 
 
-@router.get("/repos", response_model=list[RepositoryOut])
+@router.get("/workspaces/{workspace_id}/repos", response_model=list[RepositoryOut])
 async def list_repositories(
     workspace_id: uuid.UUID,
     _: WorkspaceMembership = Depends(require_workspace_role()),
@@ -239,7 +272,7 @@ async def list_repositories(
     return [RepositoryOut.model_validate(r) for r in result.scalars().all()]
 
 
-@router.patch("/repos/{repo_id}", response_model=RepositoryOut)
+@router.patch("/workspaces/{workspace_id}/repos/{repo_id}", response_model=RepositoryOut)
 async def toggle_repository_monitoring(
     workspace_id: uuid.UUID,
     repo_id: uuid.UUID,
@@ -267,7 +300,37 @@ async def toggle_repository_monitoring(
     return RepositoryOut.model_validate(repo)
 
 
-@router.post("/repos/bulk-monitoring", response_model=list[RepositoryOut])
+@router.delete(
+    "/workspaces/{workspace_id}/repos/{repo_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def delete_repository_from_workspace(
+    workspace_id: uuid.UUID,
+    repo_id: uuid.UUID,
+    _: WorkspaceMembership = Depends(
+        require_workspace_role(WorkspaceRole.OWNER, WorkspaceRole.ADMIN)
+    ),
+    session: AsyncSession = Depends(get_db_session),
+) -> None:
+    result = await session.execute(
+        select(Repository).where(
+            Repository.id == repo_id,
+            Repository.workspace_id == workspace_id,
+        )
+    )
+    repo = result.scalar_one_or_none()
+    if repo is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Repository not found."
+        )
+    await session.delete(repo)
+    await session.commit()
+
+
+@router.post(
+    "/workspaces/{workspace_id}/repos/bulk-monitoring",
+    response_model=list[RepositoryOut],
+)
 async def bulk_toggle_monitoring(
     workspace_id: uuid.UUID,
     payload: BulkMonitoringUpdate,
