@@ -36,14 +36,14 @@ function formatTimeAgo(iso: string | null): string {
 }
 
 export default function HomeOrOverviewPage() {
-  const { firebaseUser, activeWorkspace, getToken } = useAuth();
+  const { isAuthenticated, demoRevision, activeWorkspace, getToken } = useAuth();
   const [repos, setRepos] = useState<RepositoryOut[]>([]);
   const [runs, setRuns] = useState<WorkflowRunSummaryOut[]>([]);
   const [stats, setStats] = useState<WorkspaceStatsOut | null>(null);
   const [loadingData, setLoadingData] = useState(false);
 
   useEffect(() => {
-    if (!firebaseUser || !activeWorkspace) return;
+    if (!isAuthenticated || !activeWorkspace) return;
     let cancelled = false;
     (async () => {
       setLoadingData(true);
@@ -69,9 +69,9 @@ export default function HomeOrOverviewPage() {
     return () => {
       cancelled = true;
     };
-  }, [activeWorkspace, firebaseUser, getToken]);
+  }, [activeWorkspace, demoRevision, getToken, isAuthenticated]);
 
-  if (!firebaseUser) {
+  if (!isAuthenticated) {
     return <LandingPage />;
   }
 

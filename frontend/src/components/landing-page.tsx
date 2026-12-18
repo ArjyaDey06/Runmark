@@ -9,10 +9,12 @@ import {
   Cpu,
   GitBranch,
   Lock,
+  Play,
   ShieldCheck,
   Terminal,
   Users,
 } from "lucide-react";
+import { useAuth } from "@/components/auth-provider";
 import { signInWithGoogle } from "@/lib/firebase";
 
 const REPO_URL = "https://github.com/ArjyaDey06/Runmark";
@@ -89,6 +91,7 @@ function GoogleIcon({ className = "h-4 w-4" }: { className?: string }) {
 
 export function LandingPage() {
   const router = useRouter();
+  const { enterDemo } = useAuth();
   const [stageIdx, setStageIdx] = useState(3);
   const [signingIn, setSigningIn] = useState(false);
 
@@ -148,6 +151,14 @@ export function LandingPage() {
           </nav>
 
           <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={enterDemo}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#ded8cc] bg-white px-3 py-1.5 text-xs font-medium text-[#181715] transition-colors hover:bg-[#f4f0e8]"
+            >
+              <Play className="h-3 w-3 text-[#d95338]" />
+              Try Demo
+            </button>
             <Link
               href="/login"
               className="hidden sm:inline-flex items-center px-3 py-1.5 text-xs font-medium text-[#5e5950] hover:text-[#181715] transition-colors"
@@ -188,18 +199,26 @@ export function LandingPage() {
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 type="button"
+                onClick={enterDemo}
+                className="inline-flex items-center gap-2 rounded-md bg-[#181715] px-5 py-2.5 text-sm font-medium text-[#faf8f5] transition-colors hover:bg-[#2c2a26]"
+              >
+                <Play className="h-3.5 w-3.5 text-[#d95338]" />
+                Try Live Demo
+              </button>
+              <button
+                type="button"
                 onClick={handleGoogleLogin}
                 disabled={signingIn}
-                className="inline-flex items-center gap-2.5 rounded-md bg-[#181715] px-5 py-2.5 text-sm font-medium text-[#faf8f5] transition-colors hover:bg-[#2c2a26] disabled:opacity-60"
+                className="inline-flex items-center gap-2.5 rounded-md border border-[#ded8cc] bg-white px-5 py-2.5 text-sm font-medium text-[#181715] transition-colors hover:bg-[#f4f0e8] disabled:opacity-60"
               >
                 <GoogleIcon className="h-4 w-4" />
                 {signingIn ? "Signing in..." : "Continue with Google"}
               </button>
               <Link
                 href="/login"
-                className="inline-flex items-center gap-2 rounded-md border border-[#ded8cc] bg-white px-5 py-2.5 text-sm font-medium text-[#181715] transition-colors hover:bg-[#f4f0e8]"
+                className="inline-flex items-center gap-2 px-2 py-2.5 text-sm font-medium text-[#5e5950] transition-colors hover:text-[#181715]"
               >
-                Use email &amp; password
+                Email login →
               </Link>
             </div>
           </div>

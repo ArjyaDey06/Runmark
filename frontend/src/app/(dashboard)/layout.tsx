@@ -14,9 +14,11 @@ import {
   Settings,
   Terminal,
   Ticket,
+  Zap,
 } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import { api } from "@/lib/api";
+import { demoStore } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -45,7 +47,10 @@ export default function DashboardLayout({
     user,
     workspaces,
     activeWorkspace,
+    isDemo,
+    isAuthenticated,
     setActiveWorkspaceId,
+    exitDemo,
     getToken,
     refreshSession,
     logout,
@@ -60,10 +65,10 @@ export default function DashboardLayout({
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (!loading && !firebaseUser && pathname !== "/") {
+    if (!loading && !isAuthenticated && pathname !== "/") {
       router.replace("/login");
     }
-  }, [firebaseUser, loading, pathname, router]);
+  }, [isAuthenticated, loading, pathname, router]);
 
   if (loading) {
     return (
@@ -77,7 +82,7 @@ export default function DashboardLayout({
   }
 
   // Public visitors on "/" see the editorial Landing Page directly without the console shell
-  if (!firebaseUser) {
+  if (!isAuthenticated) {
     if (pathname === "/") {
       return <>{children}</>;
     }
@@ -284,17 +289,17 @@ export default function DashboardLayout({
           <div className="flex items-center justify-between gap-2 pt-0.5">
             <div className="min-w-0">
               <p className="text-xs font-medium text-[#181715] truncate">
-                {user?.full_name || firebaseUser.email}
+                {user?.full_name || firebaseUser?.email || "Demo Visitor"}
               </p>
               <p className="text-[11px] text-[#7a7367] truncate">
-                {user?.email || firebaseUser.email}
+                {user?.email || firebaseUser?.email || "demo@runmark.dev"}
               </p>
             </div>
             <Button
               variant="ghost"
               size="sm"
               onClick={logout}
-              title="Sign out"
+              title={isDemo ? "Exit demo" : "Sign out"}
               className="px-2"
             >
               <LogOut className="h-3.5 w-3.5" />
@@ -306,11 +311,47 @@ export default function DashboardLayout({
       {/* Main Column */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Console Bar */}
-        <header className="h-12 shrink-0 border-b border-[#e6e1d7] bg-[#faf8f5] px-6 flex items-center justify-between">
+        <header className="h-12 shrink-0 border-b border-[#e6e1d7] bg-[#faf8f5] px-6 flex items-center justify-between gap-4">
           <div className="font-mono text-xs text-[#7a7367]">
             console <span className="text-[#bdb6a8]">/</span>{" "}
             <span className="text-[#181715]">{pageLabel}</span>
           </div>
+
+          {isDemo && (
+            <div className="flex items-center gap-2">
+              <span className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-[#f0dcb4] bg-[#fdf6e9] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#9a6315]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#d95338]" />
+                Demo Workspace
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  const { incidentId } = demoStore.simulateFailedRun();
+                  router.push(`/incidents/${incidentId}`);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#181715] px-2.5 py-1 text-xs font-medium text-[#faf8f5] hover:bg-[#2c2a26] transition-colors"
+              >
+                <Zap className="h-3 w-3 text-[#d95338]" />
+                Simulate Failed Run
+              </button>
+              <Link
+                href="/login"
+                className="hidden sm:inline-flex items-center rounded-md border border-[#ded8cc] bg-white px-2.5 py-1 text-xs font-medium text-[#181715] hover:bg-[#f4f0e8] transition-colors"
+              >
+                Sign in
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  exitDemo();
+                  router.push("/");
+                }}
+                className="text-xs text-[#7a7367] hover:text-[#181715] px-1.5 py-1 transition-colors"
+              >
+                Exit
+              </button>
+            </div>
+          )}
         </header>
 
         <main className="flex-1 overflow-y-auto">

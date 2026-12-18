@@ -1,3 +1,5 @@
+import { DEMO_TOKEN, demoStore } from "./demo-store";
+
 export type WorkspaceRole = "owner" | "admin" | "member";
 
 export interface UserOut {
@@ -221,19 +223,27 @@ async function apiRequest<T>(
 
 export const api = {
   syncSession: (token: string) =>
-    apiRequest<AuthSessionResponse>("/auth/session", token, { method: "POST" }),
+    token === DEMO_TOKEN
+      ? Promise.resolve(demoStore.getSession())
+      : apiRequest<AuthSessionResponse>("/auth/session", token, { method: "POST" }),
 
   listWorkspaces: (token: string) =>
-    apiRequest<WorkspaceSummary[]>("/workspaces", token),
+    token === DEMO_TOKEN
+      ? Promise.resolve(demoStore.listWorkspaces())
+      : apiRequest<WorkspaceSummary[]>("/workspaces", token),
 
   createWorkspace: (token: string, name: string) =>
-    apiRequest<WorkspaceSummary>("/workspaces", token, {
-      method: "POST",
-      body: JSON.stringify({ name }),
-    }),
+    token === DEMO_TOKEN
+      ? Promise.reject(new Error("Demo mode: sign in with Google to create team workspaces."))
+      : apiRequest<WorkspaceSummary>("/workspaces", token, {
+          method: "POST",
+          body: JSON.stringify({ name }),
+        }),
 
   listMembers: (token: string, workspaceId: string) =>
-    apiRequest<WorkspaceMemberOut[]>(`/workspaces/${workspaceId}/members`, token),
+    token === DEMO_TOKEN
+      ? Promise.resolve(demoStore.listMembers())
+      : apiRequest<WorkspaceMemberOut[]>(`/workspaces/${workspaceId}/members`, token),
 
   updateMemberRole: (
     token: string,
@@ -241,78 +251,98 @@ export const api = {
     memberUserId: string,
     role: WorkspaceRole
   ) =>
-    apiRequest<WorkspaceMemberOut>(
-      `/workspaces/${workspaceId}/members/${memberUserId}`,
-      token,
-      {
-        method: "PATCH",
-        body: JSON.stringify({ role }),
-      }
-    ),
+    token === DEMO_TOKEN
+      ? Promise.resolve().then(() => demoStore.updateMemberRole(memberUserId, role))
+      : apiRequest<WorkspaceMemberOut>(
+          `/workspaces/${workspaceId}/members/${memberUserId}`,
+          token,
+          {
+            method: "PATCH",
+            body: JSON.stringify({ role }),
+          }
+        ),
 
   removeMember: (token: string, workspaceId: string, memberUserId: string) =>
-    apiRequest<void>(`/workspaces/${workspaceId}/members/${memberUserId}`, token, {
-      method: "DELETE",
-    }),
+    token === DEMO_TOKEN
+      ? Promise.reject(new Error("Demo mode: sign in with Google to manage team members."))
+      : apiRequest<void>(`/workspaces/${workspaceId}/members/${memberUserId}`, token, {
+          method: "DELETE",
+        }),
 
   createInvite: (
     token: string,
     workspaceId: string,
     payload: { role: WorkspaceRole; restricted_email?: string | null }
   ) =>
-    apiRequest<InviteCreateResponse>(`/workspaces/${workspaceId}/invites`, token, {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
+    token === DEMO_TOKEN
+      ? Promise.resolve().then(() => demoStore.createInvite())
+      : apiRequest<InviteCreateResponse>(`/workspaces/${workspaceId}/invites`, token, {
+          method: "POST",
+          body: JSON.stringify(payload),
+        }),
 
   acceptInvite: (token: string, inviteToken: string) =>
-    apiRequest<WorkspaceSummary>("/workspaces/invites/accept", token, {
-      method: "POST",
-      body: JSON.stringify({ token: inviteToken }),
-    }),
+    token === DEMO_TOKEN
+      ? Promise.reject(new Error("Demo mode: sign in with Google to join workspaces."))
+      : apiRequest<WorkspaceSummary>("/workspaces/invites/accept", token, {
+          method: "POST",
+          body: JSON.stringify({ token: inviteToken }),
+        }),
 
   getGitHubInstallUrl: (token: string, workspaceId: string) =>
-    apiRequest<{ install_url: string }>(
-      `/workspaces/${workspaceId}/github/install-url`,
-      token
-    ),
+    token === DEMO_TOKEN
+      ? Promise.reject(new Error("Demo mode: sign in with Google to connect GitHub."))
+      : apiRequest<{ install_url: string }>(
+          `/workspaces/${workspaceId}/github/install-url`,
+          token
+        ),
 
   listInstallations: (token: string, workspaceId: string) =>
-    apiRequest<GitHubInstallationOut[]>(
-      `/workspaces/${workspaceId}/github/installations`,
-      token
-    ),
+    token === DEMO_TOKEN
+      ? Promise.resolve(demoStore.listInstallations())
+      : apiRequest<GitHubInstallationOut[]>(
+          `/workspaces/${workspaceId}/github/installations`,
+          token
+        ),
 
   listMyInstallations: (token: string) =>
-    apiRequest<GitHubInstallationOut[]>(`/github/my-installations`, token),
+    token === DEMO_TOKEN
+      ? Promise.resolve(demoStore.listInstallations())
+      : apiRequest<GitHubInstallationOut[]>(`/github/my-installations`, token),
 
   connectGitHubInstallation: (
     token: string,
     workspaceId: string,
     installationId: number
   ) =>
-    apiRequest<SyncReposResponse>(
-      `/workspaces/${workspaceId}/github/installations/callback`,
-      token,
-      {
-        method: "POST",
-        body: JSON.stringify({ installation_id: installationId }),
-      }
-    ),
+    token === DEMO_TOKEN
+      ? Promise.reject(new Error("Demo mode: sign in with Google to connect GitHub."))
+      : apiRequest<SyncReposResponse>(
+          `/workspaces/${workspaceId}/github/installations/callback`,
+          token,
+          {
+            method: "POST",
+            body: JSON.stringify({ installation_id: installationId }),
+          }
+        ),
 
   syncInstallation: (
     token: string,
     workspaceId: string,
     installationDbId: string
   ) =>
-    apiRequest<SyncReposResponse>(
-      `/workspaces/${workspaceId}/github/installations/${installationDbId}/sync`,
-      token,
-      { method: "POST" }
-    ),
+    token === DEMO_TOKEN
+      ? Promise.resolve(demoStore.syncInstallation())
+      : apiRequest<SyncReposResponse>(
+          `/workspaces/${workspaceId}/github/installations/${installationDbId}/sync`,
+          token,
+          { method: "POST" }
+        ),
 
   listRepositories: (token: string, workspaceId: string) =>
-    apiRequest<RepositoryOut[]>(`/workspaces/${workspaceId}/repos`, token),
+    token === DEMO_TOKEN
+      ? Promise.resolve(demoStore.listRepositories())
+      : apiRequest<RepositoryOut[]>(`/workspaces/${workspaceId}/repos`, token),
 
   toggleRepositoryMonitoring: (
     token: string,
@@ -320,39 +350,50 @@ export const api = {
     repoId: string,
     monitoringEnabled: boolean
   ) =>
-    apiRequest<RepositoryOut>(
-      `/workspaces/${workspaceId}/repos/${repoId}`,
-      token,
-      {
-        method: "PATCH",
-        body: JSON.stringify({ monitoring_enabled: monitoringEnabled }),
-      }
-    ),
+    token === DEMO_TOKEN
+      ? Promise.resolve().then(() =>
+          demoStore.toggleRepositoryMonitoring(repoId, monitoringEnabled)
+        )
+      : apiRequest<RepositoryOut>(
+          `/workspaces/${workspaceId}/repos/${repoId}`,
+          token,
+          {
+            method: "PATCH",
+            body: JSON.stringify({ monitoring_enabled: monitoringEnabled }),
+          }
+        ),
 
   deleteRepository: (token: string, workspaceId: string, repoId: string) =>
-    apiRequest<void>(`/workspaces/${workspaceId}/repos/${repoId}`, token, {
-      method: "DELETE",
-    }),
+    token === DEMO_TOKEN
+      ? Promise.resolve(demoStore.deleteRepository(repoId))
+      : apiRequest<void>(`/workspaces/${workspaceId}/repos/${repoId}`, token, {
+          method: "DELETE",
+        }),
 
   bulkToggleMonitoring: (
     token: string,
     workspaceId: string,
     monitoringEnabled: boolean
   ) =>
-    apiRequest<RepositoryOut[]>(
-      `/workspaces/${workspaceId}/repos/bulk-monitoring`,
-      token,
-      {
-        method: "POST",
-        body: JSON.stringify({ monitoring_enabled: monitoringEnabled }),
-      }
-    ),
+    token === DEMO_TOKEN
+      ? Promise.resolve(demoStore.bulkToggleMonitoring(monitoringEnabled))
+      : apiRequest<RepositoryOut[]>(
+          `/workspaces/${workspaceId}/repos/bulk-monitoring`,
+          token,
+          {
+            method: "POST",
+            body: JSON.stringify({ monitoring_enabled: monitoringEnabled }),
+          }
+        ),
 
   listRuns: (
     token: string,
     workspaceId: string,
     params?: { conclusion?: string; repositoryId?: string }
   ) => {
+    if (token === DEMO_TOKEN) {
+      return Promise.resolve(demoStore.listRuns(params));
+    }
     const qs = new URLSearchParams();
     if (params?.conclusion) qs.set("conclusion", params.conclusion);
     if (params?.repositoryId) qs.set("repository_id", params.repositoryId);
@@ -364,55 +405,69 @@ export const api = {
   },
 
   getRunDetail: (token: string, workspaceId: string, runId: string) =>
-    apiRequest<WorkflowRunDetailOut>(
-      `/workspaces/${workspaceId}/runs/${runId}`,
-      token
-    ),
+    token === DEMO_TOKEN
+      ? Promise.resolve().then(() => demoStore.getRunDetail(runId))
+      : apiRequest<WorkflowRunDetailOut>(
+          `/workspaces/${workspaceId}/runs/${runId}`,
+          token
+        ),
 
   listIncidents: (token: string, workspaceId: string) =>
-    apiRequest<IncidentListItemOut[]>(
-      `/workspaces/${workspaceId}/incidents`,
-      token
-    ),
+    token === DEMO_TOKEN
+      ? Promise.resolve(demoStore.listIncidents())
+      : apiRequest<IncidentListItemOut[]>(
+          `/workspaces/${workspaceId}/incidents`,
+          token
+        ),
 
   getIncidentDetail: (
     token: string,
     workspaceId: string,
     incidentId: string
   ) =>
-    apiRequest<IncidentListItemOut>(
-      `/workspaces/${workspaceId}/incidents/${incidentId}`,
-      token
-    ),
+    token === DEMO_TOKEN
+      ? Promise.resolve().then(() => demoStore.getIncidentDetail(incidentId))
+      : apiRequest<IncidentListItemOut>(
+          `/workspaces/${workspaceId}/incidents/${incidentId}`,
+          token
+        ),
 
   getRunIncident: (token: string, workspaceId: string, runId: string) =>
-    apiRequest<IncidentOut | null>(
-      `/workspaces/${workspaceId}/runs/${runId}/incident`,
-      token
-    ),
+    token === DEMO_TOKEN
+      ? Promise.resolve(demoStore.getRunIncident(runId))
+      : apiRequest<IncidentOut | null>(
+          `/workspaces/${workspaceId}/runs/${runId}/incident`,
+          token
+        ),
 
   triggerRunInvestigation: (
     token: string,
     workspaceId: string,
     runId: string
   ) =>
-    apiRequest<IncidentOut>(
-      `/workspaces/${workspaceId}/runs/${runId}/investigate`,
-      token,
-      { method: "POST" }
-    ),
+    token === DEMO_TOKEN
+      ? Promise.resolve().then(() => demoStore.triggerRunInvestigation(runId))
+      : apiRequest<IncidentOut>(
+          `/workspaces/${workspaceId}/runs/${runId}/investigate`,
+          token,
+          { method: "POST" }
+        ),
 
   getWorkspaceStats: (token: string, workspaceId: string, days = 14) =>
-    apiRequest<WorkspaceStatsOut>(
-      `/workspaces/${workspaceId}/runs/stats?days=${days}`,
-      token
-    ),
+    token === DEMO_TOKEN
+      ? Promise.resolve(demoStore.getWorkspaceStats(days))
+      : apiRequest<WorkspaceStatsOut>(
+          `/workspaces/${workspaceId}/runs/stats?days=${days}`,
+          token
+        ),
 
   listNotificationDestinations: (token: string, workspaceId: string) =>
-    apiRequest<NotificationDestinationOut[]>(
-      `/workspaces/${workspaceId}/notifications`,
-      token
-    ),
+    token === DEMO_TOKEN
+      ? Promise.resolve(demoStore.listNotificationDestinations())
+      : apiRequest<NotificationDestinationOut[]>(
+          `/workspaces/${workspaceId}/notifications`,
+          token
+        ),
 
   createNotificationDestination: (
     token: string,
@@ -423,14 +478,16 @@ export const api = {
       target: string;
     }
   ) =>
-    apiRequest<NotificationDestinationOut>(
-      `/workspaces/${workspaceId}/notifications`,
-      token,
-      {
-        method: "POST",
-        body: JSON.stringify(payload),
-      }
-    ),
+    token === DEMO_TOKEN
+      ? Promise.resolve(demoStore.createNotificationDestination(payload))
+      : apiRequest<NotificationDestinationOut>(
+          `/workspaces/${workspaceId}/notifications`,
+          token,
+          {
+            method: "POST",
+            body: JSON.stringify(payload),
+          }
+        ),
 
   toggleNotificationDestination: (
     token: string,
@@ -438,34 +495,42 @@ export const api = {
     destinationId: string,
     isEnabled: boolean
   ) =>
-    apiRequest<NotificationDestinationOut>(
-      `/workspaces/${workspaceId}/notifications/${destinationId}`,
-      token,
-      {
-        method: "PATCH",
-        body: JSON.stringify({ is_enabled: isEnabled }),
-      }
-    ),
+    token === DEMO_TOKEN
+      ? Promise.resolve().then(() =>
+          demoStore.toggleNotificationDestination(destinationId, isEnabled)
+        )
+      : apiRequest<NotificationDestinationOut>(
+          `/workspaces/${workspaceId}/notifications/${destinationId}`,
+          token,
+          {
+            method: "PATCH",
+            body: JSON.stringify({ is_enabled: isEnabled }),
+          }
+        ),
 
   testNotificationDestination: (
     token: string,
     workspaceId: string,
     destinationId: string
   ) =>
-    apiRequest<{ status: string }>(
-      `/workspaces/${workspaceId}/notifications/${destinationId}/test`,
-      token,
-      { method: "POST" }
-    ),
+    token === DEMO_TOKEN
+      ? Promise.resolve({ status: "sent (demo simulated)" })
+      : apiRequest<{ status: string }>(
+          `/workspaces/${workspaceId}/notifications/${destinationId}/test`,
+          token,
+          { method: "POST" }
+        ),
 
   deleteNotificationDestination: (
     token: string,
     workspaceId: string,
     destinationId: string
   ) =>
-    apiRequest<void>(
-      `/workspaces/${workspaceId}/notifications/${destinationId}`,
-      token,
-      { method: "DELETE" }
-    ),
+    token === DEMO_TOKEN
+      ? Promise.resolve(demoStore.deleteNotificationDestination(destinationId))
+      : apiRequest<void>(
+          `/workspaces/${workspaceId}/notifications/${destinationId}`,
+          token,
+          { method: "DELETE" }
+        ),
 };
