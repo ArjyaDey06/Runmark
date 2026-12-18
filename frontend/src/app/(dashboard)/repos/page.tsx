@@ -188,29 +188,6 @@ export default function RepositoriesPage() {
     }
   }
 
-  async function handleLinkExisting(installationId: number) {
-    if (!activeWorkspace || !canManage) return;
-    setSyncing(true);
-    setError(null);
-    try {
-      const token = await getToken();
-      if (!token) return;
-      const res = await api.connectGitHubInstallation(
-        token,
-        activeWorkspace.id,
-        installationId
-      );
-      setInstallations([res.installation]);
-      setRepos(res.repositories);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to link GitHub installation."
-      );
-    } finally {
-      setSyncing(false);
-    }
-  }
-
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return repos;
