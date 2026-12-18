@@ -131,10 +131,10 @@ export function LandingPage() {
   const showVerdict = stageIdx === 3;
 
   return (
-    <div className="min-h-screen bg-[#faf8f5] text-[#181715] flex flex-col">
+    <div className="min-h-screen bg-[#faf8f5] text-[#181715] flex flex-col overflow-x-hidden">
       {/* Header */}
       <header className="sticky top-0 z-40 border-b border-[#e6e1d7]/80 bg-[#faf8f5]/85 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
             <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#181715] text-[#faf8f5]">
               <Terminal className="h-3.5 w-3.5" />

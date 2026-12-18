@@ -147,13 +147,13 @@ export default function WorkflowRunsPage() {
               ))}
             </div>
 
-            <div className="relative w-56">
+            <div className="relative w-full sm:w-56">
               <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[#8c8579]" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Filter repo, branch..."
-                className="h-7 pl-8 text-xs"
+                className="h-7 pl-8 text-xs w-full"
               />
             </div>
           </div>
