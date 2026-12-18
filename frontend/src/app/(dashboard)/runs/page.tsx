@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Activity,
@@ -9,6 +9,7 @@ import {
   ExternalLink,
   GitBranch,
   RefreshCw,
+  Search,
   XCircle,
 } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
@@ -16,6 +17,7 @@ import { api, type WorkflowRunSummaryOut } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 
 function statusTone(
   status: string,
@@ -58,9 +60,10 @@ function StatusIcon({
 }
 
 export default function WorkflowRunsPage() {
-  const { activeWorkspace, getToken } = useAuth();
+  const { activeWorkspace, demoRevision, getToken } = useAuth();
   const [runs, setRuns] = useState<WorkflowRunSummaryOut[]>([]);
   const [filter, setFilter] = useState<"" | "failure" | "success">("");
+  const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -82,11 +85,23 @@ export default function WorkflowRunsPage() {
     } finally {
       setLoading(false);
     }
-  }, [activeWorkspace, filter, getToken]);
+  }, [activeWorkspace, demoRevision, filter, getToken]);
 
   useEffect(() => {
     loadRuns();
   }, [loadRuns]);
+
+  const filteredRuns = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return runs;
+    return runs.filter(
+      (r) =>
+        r.repository_full_name.toLowerCase().includes(q) ||
+        r.workflow_name.toLowerCase().includes(q) ||
+        (r.head_branch && r.head_branch.toLowerCase().includes(q)) ||
+        (r.commit_message && r.commit_message.toLowerCase().includes(q))
+    );
+  }, [runs, search]);
 
   return (
     <div className="space-y-6">
@@ -113,47 +128,65 @@ export default function WorkflowRunsPage() {
       )}
 
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-[#efeae1]">
-          <div className="flex items-center gap-1.5">
-            {(["", "failure", "success"] as const).map((val) => (
-              <Button
-                key={val || "all"}
-                size="sm"
-                variant={filter === val ? "secondary" : "ghost"}
-                onClick={() => setFilter(val)}
-              >
-                {val === "" ? "All" : val === "failure" ? "Failed" : "Passed"}
-              </Button>
-            ))}
+        <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#efeae1]">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center rounded-md border border-[#e6e1d7] bg-[#faf8f5] p-0.5">
+              {(["", "failure", "success"] as const).map((val) => (
+                <button
+                  key={val || "all"}
+                  type="button"
+                  onClick={() => setFilter(val)}
+                  className={`rounded px-2.5 py-1 text-xs font-medium transition-colors ${
+                    filter === val
+                      ? "bg-white text-[#181715] shadow-sm"
+                      : "text-[#6b655c] hover:text-[#181715]"
+                  }`}
+                >
+                  {val === "" ? "All" : val === "failure" ? "Failed" : "Passed"}
+                </button>
+              ))}
+            </div>
+
+            <div className="relative w-56">
+              <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[#8c8579]" />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Filter repo, branch..."
+                className="h-7 pl-8 text-xs"
+              />
+            </div>
           </div>
-          <Badge>{runs.length} runs</Badge>
+
+          <Badge>{filteredRuns.length} runs</Badge>
         </CardHeader>
 
-        <CardContent className="pt-2">
+        <CardContent className="p-0">
           {loading ? (
             <p className="text-xs text-[#7a7367] py-8 text-center">
               Loading workflow runs...
             </p>
-          ) : runs.length === 0 ? (
-            <div className="py-12 text-center space-y-2.5">
+          ) : filteredRuns.length === 0 ? (
+            <div className="py-12 px-6 text-center space-y-2.5">
               <Activity className="h-8 w-8 text-[#bdb6a8] mx-auto" />
               <p className="text-sm font-medium text-[#181715]">
-                No workflow runs recorded yet
+                {search ? "No matching workflow runs" : "No workflow runs recorded yet"}
               </p>
               <p className="text-xs text-[#6b655c] max-w-md mx-auto">
-                Push a commit or trigger a workflow on one of your monitored
-                repositories to see it appear here.
+                {search
+                  ? "Try clearing your search filter."
+                  : "Push a commit or trigger a workflow on one of your monitored repositories to see it appear here."}
               </p>
             </div>
           ) : (
             <div className="divide-y divide-[#efeae1]">
-              {runs.map((run) => (
+              {filteredRuns.map((run) => (
                 <div
                   key={run.id}
-                  className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#faf8f5] transition-colors"
                 >
                   <div className="min-w-0 space-y-1">
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex flex-wrap items-center gap-2.5">
                       <StatusIcon
                         status={run.status}
                         conclusion={run.conclusion}
@@ -168,13 +201,13 @@ export default function WorkflowRunsPage() {
                         {run.conclusion || run.status.replace("_", " ")}
                       </Badge>
                     </div>
-                    <div className="flex flex-wrap items-center gap-3 text-xs text-[#6b655c]">
+                    <div className="flex flex-wrap items-center gap-2.5 text-xs text-[#6b655c]">
                       <span className="font-medium text-[#3f3b35]">
                         {run.repository_full_name}
                       </span>
                       {run.head_branch && (
-                        <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#7a7367]">
-                          <GitBranch className="h-3 w-3" />
+                        <span className="inline-flex items-center gap-1 rounded bg-[#f4f0e8] px-1.5 py-0.5 font-mono text-[10.5px] text-[#5e5950]">
+                          <GitBranch className="h-3 w-3 text-[#7a7367]" />
                           {run.head_branch}
                         </span>
                       )}

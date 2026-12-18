@@ -107,32 +107,44 @@ export default function HomeOrOverviewPage() {
         </Link>
       </div>
 
-      {/* Hairline KPI Strip (Pic 2 style) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 rounded-lg border border-[#e6e1d7] bg-white divide-y lg:divide-y-0 lg:divide-x divide-[#e6e1d7]">
-        <div className="p-4 space-y-1">
+      {/* Hairline KPI Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 rounded-xl border border-[#e6e1d7] bg-white divide-y lg:divide-y-0 lg:divide-x divide-[#e6e1d7] overflow-hidden">
+        <Link
+          href="/repos"
+          className="p-4 space-y-1 hover:bg-[#faf8f5] transition-colors"
+        >
           <p className="font-mono text-[10px] uppercase tracking-wider text-[#7a7367]">
             Monitored Repos
           </p>
           <p className="text-2xl font-semibold tracking-tight text-[#181715]">
             {monitoredRepos.length}
+            <span className="ml-1.5 font-mono text-xs font-normal text-[#8c8579]">
+              / {repos.length}
+            </span>
           </p>
-        </div>
-        <div className="p-4 space-y-1">
+        </Link>
+        <Link
+          href="/runs"
+          className="p-4 space-y-1 hover:bg-[#faf8f5] transition-colors"
+        >
           <p className="font-mono text-[10px] uppercase tracking-wider text-[#7a7367]">
             Workflow Runs
           </p>
           <p className="text-2xl font-semibold tracking-tight text-[#181715]">
             {runs.length}
           </p>
-        </div>
-        <div className="p-4 space-y-1">
+        </Link>
+        <Link
+          href="/incidents"
+          className="p-4 space-y-1 hover:bg-[#faf8f5] transition-colors"
+        >
           <p className="font-mono text-[10px] uppercase tracking-wider text-[#7a7367]">
-            Failed
+            Failed Runs
           </p>
           <p className="text-2xl font-semibold tracking-tight text-[#d95338]">
             {failedRuns.length}
           </p>
-        </div>
+        </Link>
         <div className="p-4 space-y-1">
           <p className="font-mono text-[10px] uppercase tracking-wider text-[#7a7367]">
             Pass Rate
@@ -192,7 +204,10 @@ export default function HomeOrOverviewPage() {
               const repoRuns = runs.filter((r) => r.repository_id === repo.id);
               const latest = repoRuns[0];
               return (
-                <Card key={repo.id}>
+                <Card
+                  key={repo.id}
+                  className="hover:border-[#cfc7b8] transition-colors"
+                >
                   <CardContent className="p-4 space-y-3">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
@@ -209,9 +224,11 @@ export default function HomeOrOverviewPage() {
                     </div>
 
                     <div className="flex items-center justify-between border-t border-[#efeae1] pt-2.5 text-xs">
-                      <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#7a7367]">
+                      <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#7a7367]">
                         <GitBranch className="h-3 w-3" />
                         {repo.default_branch}
+                        <span className="text-[#c9c2b4]">·</span>
+                        <span>{repoRuns.length} runs</span>
                       </span>
                       {latest ? (
                         <Badge
