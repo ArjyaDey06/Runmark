@@ -3,6 +3,7 @@
 from datetime import datetime
 from typing import Any
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import (
@@ -71,7 +72,7 @@ async def handle_workflow_run_event(
     wf_run = result.scalar_one_or_none()
 
     if wf_run is None:
-        wf_run = WorkflowRun(
+        new_run = WorkflowRun(
             workspace_id=repo.workspace_id,
             repository_id=repo.id,
             github_run_id=int(github_run_id),
@@ -93,13 +94,35 @@ async def handle_workflow_run_event(
             if incoming_status == "completed"
             else None,
         )
-        session.add(wf_run)
-        await session.flush()
-    else:
+        try:
+            async with session.begin_nested():
+                session.add(new_run)
+                await session.flush()
+            wf_run = new_run
+        except IntegrityError:
+            wf_run = (
+                await session.execute(
+                    select(WorkflowRun).where(
+                        WorkflowRun.github_run_id == int(github_run_id)
+                    )
+                )
+            ).scalar_one()
+
+    if wf_run is not None:
         if _should_advance_status(wf_run.status, incoming_status):
             wf_run.status = incoming_status
             if incoming_conclusion is not None:
                 wf_run.conclusion = incoming_conclusion
+        if run_data.get("event") and wf_run.event == "workflow_job":
+            wf_run.event = run_data["event"]
+        if run_data.get("run_number"):
+            wf_run.run_number = max(wf_run.run_number, int(run_data["run_number"]))
+        if head_commit.get("message") and not wf_run.commit_message:
+            wf_run.commit_message = head_commit["message"].splitlines()[0][:512]
+        if actor.get("login") and not wf_run.actor_login:
+            wf_run.actor_login = actor["login"]
+        if run_data.get("html_url"):
+            wf_run.html_url = run_data["html_url"]
         wf_run.run_attempt = max(wf_run.run_attempt, int(run_data.get("run_attempt") or 1))
         if incoming_status == "completed" and wf_run.completed_at is None:
             wf_run.completed_at = _parse_dt(run_data.get("updated_at"))
@@ -134,7 +157,7 @@ async def handle_workflow_job_event(
     )
     wf_run = run_result.scalar_one_or_none()
     if wf_run is None:
-        wf_run = WorkflowRun(
+        new_run = WorkflowRun(
             workspace_id=repo.workspace_id,
             repository_id=repo.id,
             github_run_id=int(github_run_id),
@@ -148,8 +171,19 @@ async def handle_workflow_job_event(
             html_url=job_data.get("html_url") or "",
             started_at=_parse_dt(job_data.get("started_at")),
         )
-        session.add(wf_run)
-        await session.flush()
+        try:
+            async with session.begin_nested():
+                session.add(new_run)
+                await session.flush()
+            wf_run = new_run
+        except IntegrityError:
+            wf_run = (
+                await session.execute(
+                    select(WorkflowRun).where(
+                        WorkflowRun.github_run_id == int(github_run_id)
+                    )
+                )
+            ).scalar_one()
 
     incoming_status = job_data.get("status") or "queued"
     incoming_conclusion = job_data.get("conclusion")
@@ -170,7 +204,7 @@ async def handle_workflow_job_event(
     wf_job = job_result.scalar_one_or_none()
 
     if wf_job is None:
-        wf_job = WorkflowJob(
+        new_job = WorkflowJob(
             workflow_run_id=wf_run.id,
             github_job_id=int(github_job_id),
             name=job_data.get("name") or "job",
@@ -181,8 +215,19 @@ async def handle_workflow_job_event(
             started_at=_parse_dt(job_data.get("started_at")),
             completed_at=_parse_dt(job_data.get("completed_at")),
         )
-        session.add(wf_job)
-    else:
+        try:
+            async with session.begin_nested():
+                session.add(new_job)
+                await session.flush()
+        except IntegrityError:
+            wf_job = (
+                await session.execute(
+                    select(WorkflowJob).where(
+                        WorkflowJob.github_job_id == int(github_job_id)
+                    )
+                )
+            ).scalar_one()
+    if wf_job is not None:
         if _should_advance_status(wf_job.status, incoming_status):
             wf_job.status = incoming_status
             if incoming_conclusion is not None:

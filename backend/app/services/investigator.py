@@ -32,19 +32,21 @@ def verify_verdict_citations(
     verdict: Verdict, corpus_text: str
 ) -> tuple[Verdict, list[tuple[Citation, bool]]]:
     """Deterministically verify that every cited excerpt exists in the fetched log corpus."""
-    norm_corpus = _normalize_ws(corpus_text)
+    stripped_lines = [
+        re.sub(r"^L\d+:\s*", "", line) for line in corpus_text.splitlines()
+    ]
+    norm_corpus = _normalize_ws("\n".join(stripped_lines))
+
     verified_pairs: list[tuple[Citation, bool]] = []
     verified_count = 0
 
     for citation in verdict.citations:
-        excerpt_norm = _normalize_ws(citation.excerpt)
-        # Strip optional leading "L123: " line prefix if the LLM copied it
-        excerpt_no_prefix = re.sub(r"^L\d+:\s*", "", excerpt_norm)
-        is_verified = bool(
-            excerpt_no_prefix
-            and len(excerpt_no_prefix) >= 6
-            and (excerpt_norm in norm_corpus or excerpt_no_prefix in norm_corpus)
-        )
+        excerpt_lines = [
+            _normalize_ws(re.sub(r"^L\d+:\s*", "", ln))
+            for ln in citation.excerpt.splitlines()
+        ]
+        non_empty = [ln for ln in excerpt_lines if len(ln) >= 6]
+        is_verified = bool(non_empty) and all(ln in norm_corpus for ln in non_empty)
         verified_pairs.append((citation, is_verified))
         if is_verified:
             verified_count += 1
