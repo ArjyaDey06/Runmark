@@ -106,3 +106,24 @@ npm install
 npm run dev
 ```
 App URL: `http://localhost:3000`
+
+### 4. Local Webhook Tunnel (Dev Only)
+```powershell
+npx smee-client -u https://smee.io/<your-channel> -t http://localhost:8000/api/v1/webhooks/github
+```
+
+---
+
+## Commands & Why You Run Them
+
+| Command | Where | Why |
+| :--- | :--- | :--- |
+| `python -m uvicorn app.main:app --reload` | `backend/` | Starts the FastAPI server (`:8000`) for REST APIs & GitHub webhooks |
+| `docker compose up -d` | `Runmark/` | Starts the local Redis container in the background for ARQ |
+| `python -m arq app.workers.settings.WorkerSettings` | `backend/` | Runs the background worker that fetches logs, calls Groq/Ollama, and sends alerts |
+| `npm run dev` | `frontend/` | Starts the Next.js UI (`:3000`) |
+| `npx smee-client -u <smee-url> -t http://localhost:8000/api/v1/webhooks/github` | any terminal | Relays public GitHub webhooks to your local FastAPI server during dev |
+| `python -m pytest -v` | `backend/` | Runs the automated backend test suite |
+| `python -m alembic upgrade head` | `backend/` | Applies any new database migrations to Supabase PostgreSQL |
+| `npm run build` | `frontend/` | Checks TypeScript types and builds the production Next.js bundle |
+| `docker compose down` | `Runmark/` | Cleanly stops the Redis container when pausing for the day |
