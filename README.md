@@ -58,7 +58,7 @@ Visit **[runmarkdev.vercel.app](https://runmarkdev.vercel.app)** and click **Try
 flowchart LR
     subgraph Sources
         GH["GitHub Actions<br/>webhooks & logs"]
-        DEP["Phase 2:<br/>Deployment providers"]
+        DEP["Vercel & Railway<br/>deploys & build/runtime logs"]
     end
 
     WH["Verify signature<br/>dedup delivery · enqueue"]
@@ -71,7 +71,7 @@ flowchart LR
     UI["Next.js Console<br/>Runs · Incidents · Charts"]
 
     GH --> WH
-    DEP -.-> WH
+    DEP --> WH
     WH --> DB
     WH -- "on failure" --> WQ
     WQ --> LOG --> AI --> VER --> DB
@@ -100,9 +100,12 @@ Webhook ingestion returns immediately. Downloading job logs, slicing error windo
 | **Overview** | `/` *(signed in / demo)* | Interactive KPI strip, 14-day Recharts activity & failure-category charts, repo health cards, and latest runs |
 | **Workflow Runs** | `/runs` | Filterable (`All / Failed / Passed`) and searchable feed of GitHub Actions runs |
 | **Run Detail** | `/runs/[id]` | Per-job status, failed steps, AI summary card, and **Re-investigate** trigger |
+| **Deployments** | `/deployments` | Filterable feed of Vercel & Railway deployments (`All / Failed / Ready`, **Sync Deploys**) |
+| **Deployment Detail** | `/deployments/[id]` | Deployment metadata, AI root-cause report, verified log citations, and **Investigate** trigger |
 | **Incidents** | `/incidents` | Searchable investigation reports with `Verified / Inconclusive` filters and confidence badges |
 | **Incident Detail** | `/incidents/[id]` | Root cause, suggested fix, confidence score, and line-cited log evidence |
 | **Repositories** | `/repos` | GitHub App linking, repo sync, per-repo monitoring toggles, bulk actions, and workspace removal |
+| **Integrations** | `/integrations` | Connect Vercel or Railway tokens, sync projects/services, and toggle per-service monitoring |
 | **Team & Settings** | `/settings` | Workspace members, RBAC roles (`owner`, `admin`, `member`), invite tokens, and Email/Slack/Discord alert destinations |
 
 ---
@@ -119,6 +122,7 @@ Webhook ingestion returns immediately. Downloading job logs, slicing error windo
 | **Migrations** | Alembic | Versioned schema migrations |
 | **Background Queue** | Redis + ARQ | Runs log fetching, AI analysis, and notifications asynchronously |
 | **GitHub Integration** | GitHub App + Webhooks + REST API | RS256 JWT auth, per-workspace installation linking, webhooks, and log downloads |
+| **Deployment Providers** | Modular `ProviderAdapter` (Vercel REST + Railway GraphQL) | Verifies tokens, syncs projects/services, polls deployments, and fetches build/runtime logs |
 | **AI Investigation** | Groq API (default) / Ollama (local) | Structured root-cause diagnosis via direct `httpx` |
 | **Notifications** | Resend (Email) + Slack + Discord Webhooks | Per-destination deduplicated alerts with incident links |
 
@@ -199,7 +203,7 @@ npx smee-client -u https://smee.io/<your-channel> -t http://localhost:8000/api/v
 ## Status
 
 - **Phase 1 (Complete & Live):** GitHub Actions monitoring, idempotent webhooks, Redis + ARQ investigation worker, deterministic citation verifier, multi-workspace RBAC, Recharts analytics, Email/Slack/Discord alerts, and zero-login interactive demo mode.
-- **Phase 2 (Planned):** Deployment-provider connectors (Vercel, Railway, Render) feeding into the same investigation and alerting pipeline.
+- **Phase 2 (Complete & Live — Vercel & Railway):** Modular `ProviderAdapter` registry, Vercel REST & Railway GraphQL adapters, `/integrations`, `/deployments`, and deployment failure AI investigations. Additional providers (Render, Fly.io, Netlify) can be added via a single adapter file + registry entry.
 
 ---
 
