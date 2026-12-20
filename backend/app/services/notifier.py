@@ -10,7 +10,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.db.models import (
+    Deployment,
     Incident,
+    MonitoredService,
     NotificationDelivery,
     NotificationDestination,
     Repository,
@@ -185,6 +187,19 @@ async def notify_incident(session: AsyncSession, incident_id: uuid.UUID) -> int:
             wf_run, repo_name = row
             workflow_label = f"{wf_run.workflow_name} #{wf_run.run_number}"
             run_url = wf_run.html_url
+    elif inc.source_type == "deployment":
+        row = (
+            await session.execute(
+                select(Deployment, MonitoredService)
+                .join(MonitoredService, MonitoredService.id == Deployment.service_id)
+                .where(Deployment.id == inc.source_id)
+            )
+        ).one_or_none()
+        if row:
+            dep, svc = row
+            repo_name = svc.repo_full_name or svc.name
+            workflow_label = f"{dep.provider} · {dep.environment}"
+            run_url = dep.inspector_url or dep.deploy_url or ""
 
     alert = AlertPayload(
         title=f"{repo_name} — {workflow_label}",

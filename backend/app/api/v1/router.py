@@ -4,6 +4,7 @@ from fastapi import APIRouter
 
 from app.api.v1 import (
     auth,
+    deployments,
     github,
     incidents,
     notifications,
@@ -20,3 +21,4 @@ api_v1_router.include_router(webhooks.router)
 api_v1_router.include_router(workflows.router)
 api_v1_router.include_router(incidents.router)
 api_v1_router.include_router(notifications.router)
+api_v1_router.include_router(deployments.router)

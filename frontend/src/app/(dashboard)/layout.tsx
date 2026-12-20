@@ -11,7 +11,9 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Plug,
   Plus,
+  Rocket,
   Settings,
   Terminal,
   Ticket,
@@ -29,11 +31,13 @@ import { Input } from "@/components/ui/input";
 const OPERATE_NAV = [
   { href: "/", label: "Overview", icon: LayoutDashboard, ready: true },
   { href: "/runs", label: "Workflow Runs", icon: Activity, ready: true },
+  { href: "/deployments", label: "Deployments", icon: Rocket, ready: true },
   { href: "/incidents", label: "Incidents", icon: AlertTriangle, ready: true },
 ];
 
 const CONFIGURE_NAV = [
   { href: "/repos", label: "Repositories", icon: FolderGit2, ready: true },
+  { href: "/integrations", label: "Integrations", icon: Plug, ready: true },
   { href: "/settings", label: "Team & Settings", icon: Settings, ready: true },
 ];
 

@@ -187,6 +187,70 @@ export interface NotificationDestinationOut {
   created_at: string;
 }
 
+export interface SupportedProviderOut {
+  id: string;
+  name: string;
+}
+
+export interface ProviderConnectionOut {
+  id: string;
+  workspace_id: string;
+  provider: string;
+  display_name: string;
+  external_account_id: string | null;
+  is_active: boolean;
+  last_synced_at: string | null;
+  created_at: string;
+}
+
+export interface MonitoredServiceOut {
+  id: string;
+  workspace_id: string;
+  connection_id: string;
+  provider: string;
+  external_service_id: string;
+  name: string;
+  framework: string | null;
+  production_url: string | null;
+  repo_full_name: string | null;
+  monitoring_enabled: boolean;
+  created_at: string;
+}
+
+export interface DeploymentOut {
+  id: string;
+  workspace_id: string;
+  service_id: string;
+  service_name: string;
+  provider: string;
+  external_deployment_id: string;
+  status: string;
+  environment: string;
+  branch: string | null;
+  commit_sha: string | null;
+  commit_message: string | null;
+  actor_login: string | null;
+  deploy_url: string | null;
+  inspector_url: string | null;
+  started_at: string | null;
+  completed_at: string | null;
+  created_at: string;
+}
+
+export interface DeploymentDetailOut extends DeploymentOut {
+  incident: IncidentOut | null;
+}
+
+export interface ProviderConnectResponse {
+  connection: ProviderConnectionOut;
+  services: MonitoredServiceOut[];
+}
+
+export interface SyncDeploymentsResponse {
+  synced_deployments: number;
+  triggered_investigations: number;
+}
+
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
@@ -532,5 +596,144 @@ export const api = {
           `/workspaces/${workspaceId}/notifications/${destinationId}`,
           token,
           { method: "DELETE" }
+        ),
+
+  listSupportedProviders: (token: string, workspaceId: string) =>
+    token === DEMO_TOKEN
+      ? Promise.resolve(demoStore.listSupportedProviders())
+      : apiRequest<SupportedProviderOut[]>(
+          `/workspaces/${workspaceId}/integrations/supported`,
+          token
+        ),
+
+  listIntegrations: (token: string, workspaceId: string) =>
+    token === DEMO_TOKEN
+      ? Promise.resolve(demoStore.listIntegrations())
+      : apiRequest<ProviderConnectionOut[]>(
+          `/workspaces/${workspaceId}/integrations`,
+          token
+        ),
+
+  connectIntegration: (
+    token: string,
+    workspaceId: string,
+    payload: { provider: string; api_token: string; display_name?: string }
+  ) =>
+    token === DEMO_TOKEN
+      ? Promise.reject(new Error("Demo mode: sign in with Google to connect providers."))
+      : apiRequest<ProviderConnectResponse>(
+          `/workspaces/${workspaceId}/integrations`,
+          token,
+          {
+            method: "POST",
+            body: JSON.stringify(payload),
+          }
+        ),
+
+  syncIntegration: (
+    token: string,
+    workspaceId: string,
+    connectionId: string
+  ) =>
+    token === DEMO_TOKEN
+      ? Promise.resolve(demoStore.listServices())
+      : apiRequest<MonitoredServiceOut[]>(
+          `/workspaces/${workspaceId}/integrations/${connectionId}/sync`,
+          token,
+          { method: "POST" }
+        ),
+
+  deleteIntegration: (
+    token: string,
+    workspaceId: string,
+    connectionId: string
+  ) =>
+    token === DEMO_TOKEN
+      ? Promise.reject(new Error("Demo mode: sign in with Google to disconnect providers."))
+      : apiRequest<void>(
+          `/workspaces/${workspaceId}/integrations/${connectionId}`,
+          token,
+          { method: "DELETE" }
+        ),
+
+  listServices: (token: string, workspaceId: string) =>
+    token === DEMO_TOKEN
+      ? Promise.resolve(demoStore.listServices())
+      : apiRequest<MonitoredServiceOut[]>(
+          `/workspaces/${workspaceId}/services`,
+          token
+        ),
+
+  toggleServiceMonitoring: (
+    token: string,
+    workspaceId: string,
+    serviceId: string,
+    monitoringEnabled: boolean
+  ) =>
+    token === DEMO_TOKEN
+      ? Promise.resolve().then(() =>
+          demoStore.toggleServiceMonitoring(serviceId, monitoringEnabled)
+        )
+      : apiRequest<MonitoredServiceOut>(
+          `/workspaces/${workspaceId}/services/${serviceId}`,
+          token,
+          {
+            method: "PATCH",
+            body: JSON.stringify({ monitoring_enabled: monitoringEnabled }),
+          }
+        ),
+
+  listDeployments: (
+    token: string,
+    workspaceId: string,
+    params?: { status?: string; provider?: string }
+  ) => {
+    if (token === DEMO_TOKEN) {
+      return Promise.resolve(demoStore.listDeployments(params));
+    }
+    const qs = new URLSearchParams();
+    if (params?.status) qs.set("status", params.status);
+    if (params?.provider) qs.set("provider", params.provider);
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return apiRequest<DeploymentOut[]>(
+      `/workspaces/${workspaceId}/deployments${suffix}`,
+      token
+    );
+  },
+
+  syncDeployments: (token: string, workspaceId: string) =>
+    token === DEMO_TOKEN
+      ? Promise.resolve({ synced_deployments: 4, triggered_investigations: 0 })
+      : apiRequest<SyncDeploymentsResponse>(
+          `/workspaces/${workspaceId}/deployments/sync`,
+          token,
+          { method: "POST" }
+        ),
+
+  getDeploymentDetail: (
+    token: string,
+    workspaceId: string,
+    deploymentId: string
+  ) =>
+    token === DEMO_TOKEN
+      ? Promise.resolve().then(() => demoStore.getDeploymentDetail(deploymentId))
+      : apiRequest<DeploymentDetailOut>(
+          `/workspaces/${workspaceId}/deployments/${deploymentId}`,
+          token
+        ),
+
+  triggerDeploymentInvestigation: (
+    token: string,
+    workspaceId: string,
+    deploymentId: string
+  ) =>
+    token === DEMO_TOKEN
+      ? Promise.resolve().then(() =>
+          demoStore.triggerDeploymentInvestigation(deploymentId)
+        )
+      : apiRequest<IncidentOut>(
+          `/workspaces/${workspaceId}/deployments/${deploymentId}/investigate`,
+          token,
+          { method: "POST" }
         ),
 };

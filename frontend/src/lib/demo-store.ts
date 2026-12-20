@@ -2,13 +2,18 @@ import type {
   AuthSessionResponse,
   CategoryStat,
   DailyRunStat,
+  DeploymentDetailOut,
+  DeploymentOut,
   GitHubInstallationOut,
   IncidentListItemOut,
   IncidentOut,
   InviteCreateResponse,
+  MonitoredServiceOut,
   NotificationChannelType,
   NotificationDestinationOut,
+  ProviderConnectionOut,
   RepositoryOut,
+  SupportedProviderOut,
   SyncReposResponse,
   UserOut,
   WorkflowRunDetailOut,
@@ -619,6 +624,179 @@ const INITIAL_NOTIFICATIONS: NotificationDestinationOut[] = [
   },
 ];
 
+const INITIAL_CONNECTIONS: ProviderConnectionOut[] = [
+  {
+    id: "demo-conn-vercel",
+    workspace_id: DEMO_WORKSPACE_ID,
+    provider: "vercel",
+    display_name: "Vercel · acme-eng",
+    external_account_id: "team_acme_01",
+    is_active: true,
+    last_synced_at: hoursAgo(0.4),
+    created_at: daysAgo(20),
+  },
+  {
+    id: "demo-conn-railway",
+    workspace_id: DEMO_WORKSPACE_ID,
+    provider: "railway",
+    display_name: "Railway · acme-prod",
+    external_account_id: "usr_acme_02",
+    is_active: true,
+    last_synced_at: hoursAgo(0.4),
+    created_at: daysAgo(18),
+  },
+];
+
+const INITIAL_SERVICES: MonitoredServiceOut[] = [
+  {
+    id: "demo-svc-web",
+    workspace_id: DEMO_WORKSPACE_ID,
+    connection_id: "demo-conn-vercel",
+    provider: "vercel",
+    external_service_id: "prj_web_storefront",
+    name: "web-storefront",
+    framework: "nextjs",
+    production_url: "https://storefront.acme-eng.dev",
+    repo_full_name: "acme-eng/web-storefront",
+    monitoring_enabled: true,
+    created_at: daysAgo(20),
+  },
+  {
+    id: "demo-svc-api",
+    workspace_id: DEMO_WORKSPACE_ID,
+    connection_id: "demo-conn-railway",
+    provider: "railway",
+    external_service_id: "svc_checkout_api",
+    name: "acme-prod / checkout-api",
+    framework: "fastapi",
+    production_url: "https://checkout-api.up.railway.app",
+    repo_full_name: "acme-eng/checkout-api",
+    monitoring_enabled: true,
+    created_at: daysAgo(18),
+  },
+];
+
+const INITIAL_DEPLOYMENTS: DeploymentDetailOut[] = [
+  {
+    id: "demo-dep-vercel-fail",
+    workspace_id: DEMO_WORKSPACE_ID,
+    service_id: "demo-svc-web",
+    service_name: "web-storefront",
+    provider: "vercel",
+    external_deployment_id: "dpl_9x81a2c",
+    status: "failed",
+    environment: "production",
+    branch: "main",
+    commit_sha: "5d6191f88201aa9c310",
+    commit_message: "Add installation linking to repos page",
+    actor_login: "priyanair",
+    deploy_url: "https://web-storefront-9x81a2c.vercel.app",
+    inspector_url: "https://vercel.com",
+    started_at: hoursAgo(2.2),
+    completed_at: hoursAgo(2.1),
+    created_at: hoursAgo(2.2),
+    incident: {
+      id: "demo-inc-dep-1",
+      workspace_id: DEMO_WORKSPACE_ID,
+      source_type: "deployment",
+      source_id: "demo-dep-vercel-fail",
+      status: "completed",
+      category: "dependency_or_build",
+      summary:
+        "Next.js build failed on TypeScript check due to duplicate handleLinkExisting definition.",
+      root_cause:
+        "src/app/(dashboard)/repos/page.tsx declared async function handleLinkExisting twice, causing `next build` to exit with code 1.",
+      next_action:
+        "Remove the duplicate function implementation at line 191 in repos/page.tsx and redeploy.",
+      confidence: 0.96,
+      provider: "groq",
+      model_name: "openai/gpt-oss-120b",
+      error_message: null,
+      created_at: hoursAgo(2.1),
+      updated_at: hoursAgo(2.1),
+      citations: [
+        {
+          id: "demo-cit-dep-1",
+          source_type: "vercel_deploy_log",
+          reference: "L18-L21",
+          excerpt:
+            "L18: ./src/app/(dashboard)/repos/page.tsx:132:18\nL19: Type error: Duplicate function implementation.\nL20: Error: Command \"npm run build\" exited with 1",
+          verified: true,
+        },
+      ],
+    },
+  },
+  {
+    id: "demo-dep-railway-fail",
+    workspace_id: DEMO_WORKSPACE_ID,
+    service_id: "demo-svc-api",
+    service_name: "acme-prod / checkout-api",
+    provider: "railway",
+    external_deployment_id: "rw_dep_7710b",
+    status: "failed",
+    environment: "production",
+    branch: "main",
+    commit_sha: "49c1a728d30e482bb2d",
+    commit_message: "Switch worker queue to Upstash Redis",
+    actor_login: "alexrivera",
+    deploy_url: "https://checkout-api.up.railway.app",
+    inspector_url: "https://railway.app",
+    started_at: hoursAgo(5),
+    completed_at: hoursAgo(4.9),
+    created_at: hoursAgo(5),
+    incident: {
+      id: "demo-inc-dep-2",
+      workspace_id: DEMO_WORKSPACE_ID,
+      source_type: "deployment",
+      source_id: "demo-dep-railway-fail",
+      status: "completed",
+      category: "config_or_env",
+      summary:
+        "Worker crashed on boot because REDIS_URL defaulted to localhost:6379.",
+      root_cause:
+        "The worker service started without REDIS_URL configured in Railway Variables, causing ConnectionError on 127.0.0.1:6379.",
+      next_action:
+        "Copy REDIS_URL (Upstash rediss:// URL) to the worker service variables and redeploy.",
+      confidence: 0.94,
+      provider: "groq",
+      model_name: "openai/gpt-oss-120b",
+      error_message: null,
+      created_at: hoursAgo(4.9),
+      updated_at: hoursAgo(4.9),
+      citations: [
+        {
+          id: "demo-cit-dep-2",
+          source_type: "railway_deploy_log",
+          reference: "L42-L44",
+          excerpt:
+            "L42: redis.exceptions.ConnectionError: Error Multiple exceptions: [Errno 111] Connect call failed ('127.0.0.1', 6379) connecting to localhost:6379.",
+          verified: true,
+        },
+      ],
+    },
+  },
+  {
+    id: "demo-dep-vercel-ok",
+    workspace_id: DEMO_WORKSPACE_ID,
+    service_id: "demo-svc-web",
+    service_name: "web-storefront",
+    provider: "vercel",
+    external_deployment_id: "dpl_9x81b99",
+    status: "ready",
+    environment: "production",
+    branch: "main",
+    commit_sha: "5d0469511820aa0c119",
+    commit_message: "Remove duplicate handleLinkExisting in repos page",
+    actor_login: "priyanair",
+    deploy_url: "https://storefront.acme-eng.dev",
+    inspector_url: "https://vercel.com",
+    started_at: hoursAgo(1.5),
+    completed_at: hoursAgo(1.4),
+    created_at: hoursAgo(1.5),
+    incident: null,
+  },
+];
+
 type DemoListener = () => void;
 
 class DemoStore {
@@ -628,6 +806,9 @@ class DemoStore {
   private incidents: IncidentListItemOut[] = structuredClone(INITIAL_INCIDENTS);
   private members: WorkspaceMemberOut[] = structuredClone(INITIAL_MEMBERS);
   private notifications: NotificationDestinationOut[] = structuredClone(INITIAL_NOTIFICATIONS);
+  private connections: ProviderConnectionOut[] = structuredClone(INITIAL_CONNECTIONS);
+  private services: MonitoredServiceOut[] = structuredClone(INITIAL_SERVICES);
+  private deployments: DeploymentDetailOut[] = structuredClone(INITIAL_DEPLOYMENTS);
   private listeners = new Set<DemoListener>();
   private simCounter = 42;
 
@@ -647,6 +828,9 @@ class DemoStore {
     this.incidents = structuredClone(INITIAL_INCIDENTS);
     this.members = structuredClone(INITIAL_MEMBERS);
     this.notifications = structuredClone(INITIAL_NOTIFICATIONS);
+    this.connections = structuredClone(INITIAL_CONNECTIONS);
+    this.services = structuredClone(INITIAL_SERVICES);
+    this.deployments = structuredClone(INITIAL_DEPLOYMENTS);
     this.simCounter = 42;
     this.emit();
   }
@@ -944,6 +1128,75 @@ class DemoStore {
 
   createInvite(): InviteCreateResponse {
     return this.demoReadOnlyError("invite team members");
+  }
+
+  listSupportedProviders(): SupportedProviderOut[] {
+    return [
+      { id: "vercel", name: "Vercel" },
+      { id: "railway", name: "Railway" },
+    ];
+  }
+
+  listIntegrations(): ProviderConnectionOut[] {
+    return this.connections;
+  }
+
+  listServices(): MonitoredServiceOut[] {
+    return this.services;
+  }
+
+  toggleServiceMonitoring(
+    serviceId: string,
+    monitoringEnabled: boolean
+  ): MonitoredServiceOut {
+    this.services = this.services.map((s) =>
+      s.id === serviceId ? { ...s, monitoring_enabled: monitoringEnabled } : s
+    );
+    const updated = this.services.find((s) => s.id === serviceId);
+    if (!updated) throw new Error("Service not found");
+    this.emit();
+    return updated;
+  }
+
+  listDeployments(params?: { status?: string; provider?: string }): DeploymentOut[] {
+    return this.deployments.filter((d) => {
+      if (params?.status && d.status !== params.status) return false;
+      if (params?.provider && d.provider !== params.provider) return false;
+      return true;
+    });
+  }
+
+  getDeploymentDetail(deploymentId: string): DeploymentDetailOut {
+    const dep = this.deployments.find((d) => d.id === deploymentId);
+    if (!dep) throw new Error("Deployment not found");
+    return dep;
+  }
+
+  triggerDeploymentInvestigation(deploymentId: string): IncidentOut {
+    const dep = this.getDeploymentDetail(deploymentId);
+    if (dep.incident) return dep.incident;
+    const now = new Date().toISOString();
+    const inc: IncidentOut = {
+      id: `demo-inc-${deploymentId}`,
+      workspace_id: DEMO_WORKSPACE_ID,
+      source_type: "deployment",
+      source_id: deploymentId,
+      status: "completed",
+      category: "dependency_or_build",
+      summary: `Re-investigated ${dep.service_name} (${dep.provider}).`,
+      root_cause: "No build or runtime errors detected in the latest deployment logs.",
+      next_action: "Check live endpoint health.",
+      confidence: 0.88,
+      provider: "groq",
+      model_name: "openai/gpt-oss-120b",
+      error_message: null,
+      created_at: now,
+      updated_at: now,
+      citations: [],
+    };
+    dep.incident = inc;
+    this.emit();
+    return inc;
   }
 }
 
