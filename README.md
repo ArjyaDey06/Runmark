@@ -13,9 +13,12 @@ and get root-cause reports where every claim is verified against the real job lo
 ![Next.js](https://img.shields.io/badge/next.js-15-181715?style=flat-square&logo=next.js&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/fastapi-async-286646?style=flat-square&logo=fastapi&logoColor=white)
 ![Redis](https://img.shields.io/badge/redis_+_arq-queue-d95338?style=flat-square&logo=redis&logoColor=white)
-![License](https://img.shields.io/badge/phase-1_live-286646?style=flat-square)
+![License](https://img.shields.io/badge/phase-1_%26_2_live-286646?style=flat-square)
 
 [Live demo](https://runmarkdev.vercel.app) · [Quick start](#quick-start) · [How it works](#how-it-works) · [AI investigator](#the-ai-investigator) · [Every screen](#every-screen) · [Commands](#commands--why-you-run-them)
+
+<br />
+<img src="frontend/public/dashboard.png" alt="Runmark Overview" width="100%" style="border-radius: 10px;" />
 
 </div>
 
@@ -49,6 +52,53 @@ Visit **[runmarkdev.vercel.app](https://runmarkdev.vercel.app)** and click **Try
 - **Pre-seeded sample workspace (`Acme Engineering`):** Explore 4 sample repos, 14 days of workflow activity charts, verified root-cause reports, and an `inconclusive` example showing the citation verifier catching an ungrounded claim.
 - **Simulate Failed Run:** Click the button in the top demo bar to trigger a simulated failure and jump straight into its AI investigation report.
 - **Zero backend cost:** Demo mode runs entirely in browser memory, so it loads instantly with no cold-start delay and never touches Groq or Postgres.
+
+---
+
+## A look around
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="frontend/public/landing.png" alt="Runmark Landing Page" />
+      <p align="center"><strong>Landing &amp; Live Demo</strong><br />Editorial pitch with zero-signup interactive demo</p>
+    </td>
+    <td width="50%">
+      <img src="frontend/public/personal%20workspace.png" alt="Runmark Personal Workspace" />
+      <p align="center"><strong>Workspace Overview</strong><br />Multi-workspace KPIs, 14-day activity &amp; repo health</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="frontend/public/failure%20of%20workflow.png" alt="Failed Workflow Run" />
+      <p align="center"><strong>Workflow Failure Triage</strong><br />Failed jobs, steps &amp; inline AI diagnosis</p>
+    </td>
+    <td width="50%">
+      <img src="frontend/public/investigation%20report.png" alt="AI Investigation Report" />
+      <p align="center"><strong>Evidence-Verified Report</strong><br />Root cause, suggested fix &amp; verbatim log citations</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="frontend/public/deployments.png" alt="Deployments Feed" />
+      <p align="center"><strong>Deployments Feed</strong><br />Vercel &amp; Railway deploys with provider filters</p>
+    </td>
+    <td width="50%">
+      <img src="frontend/public/deployment%20incidents.png" alt="Deployment Incident" />
+      <p align="center"><strong>Deployment Investigation</strong><br />Build &amp; runtime crash diagnosis for live deploys</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="frontend/public/deployment%20integrations.png" alt="Provider Integrations" />
+      <p align="center"><strong>Hosting Integrations</strong><br />Connect Vercel &amp; Railway tokens and toggle services</p>
+    </td>
+    <td width="50%">
+      <img src="frontend/public/dashboard.png" alt="Analytics &amp; Demo Mode" />
+      <p align="center"><strong>Analytics &amp; Demo Mode</strong><br />Failure category breakdown &amp; simulated run trigger</p>
+    </td>
+  </tr>
+</table>
 
 ---
 
