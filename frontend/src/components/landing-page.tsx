@@ -22,6 +22,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
+import { OrbitingCircles } from "@/components/ui/orbiting-circles";
 import { signInWithGoogle } from "@/lib/firebase";
 
 const REPO_URL = "https://github.com/ArjyaDey06/Runmark";
@@ -248,7 +249,7 @@ export function LandingPage() {
 
             {/* Right Orbital Integration Diagram */}
             <div className="lg:col-span-7 flex items-center justify-center animate-fade-up [animation-delay:120ms]">
-              <div className="relative flex h-[310px] w-[310px] sm:h-[370px] sm:w-[370px] items-center justify-center select-none">
+              <div className="relative flex h-[360px] w-full max-w-[440px] sm:h-[400px] items-center justify-center overflow-hidden select-none">
                 {/* Ambient coral glow behind center */}
                 <div
                   aria-hidden="true"
@@ -257,106 +258,71 @@ export function LandingPage() {
                   }`}
                 />
 
-                {/* Decorative tilted elliptical orbit paths */}
+                {/* Center Runmark Logo */}
                 <div
-                  aria-hidden="true"
-                  className={`pointer-events-none absolute h-[250px] w-[340px] sm:h-[290px] sm:w-[400px] rounded-full border rotate-[-18deg] ${
-                    isDark ? "border-white/[0.06]" : "border-[#181715]/[0.07]"
-                  }`}
-                />
-                <div
-                  aria-hidden="true"
-                  className={`pointer-events-none absolute h-[250px] w-[340px] sm:h-[290px] sm:w-[400px] rounded-full border rotate-[22deg] ${
-                    isDark ? "border-white/[0.06]" : "border-[#181715]/[0.07]"
-                  }`}
-                />
-
-                {/* Outer Orbital Ring */}
-                <div
-                  className={`relative flex h-[280px] w-[280px] sm:h-[332px] sm:w-[332px] items-center justify-center rounded-full border ${
-                    isDark ? "border-white/10" : "border-[#181715]/10"
+                  className={`relative z-20 flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-2xl border transition-transform duration-500 hover:scale-105 ${
+                    isDark
+                      ? "border-white/15 bg-[#191614] shadow-[0_0_50px_-10px_rgba(217,83,56,0.35)]"
+                      : "border-[#181715]/10 bg-[#141311] shadow-[0_20px_50px_-15px_rgba(217,83,56,0.35)]"
                   }`}
                 >
-                  <div className="absolute inset-0 animate-[spin_34s_linear_infinite_reverse]">
-                    {OUTER_ORBIT.map((item) => (
-                      <div
-                        key={item.name}
-                        className="absolute inset-0"
-                        style={{ transform: `rotate(${item.deg}deg)` }}
-                      >
-                        <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2">
-                          <div style={{ transform: `rotate(-${item.deg}deg)` }}>
-                            <div
-                              title={item.name}
-                              className="animate-[spin_34s_linear_infinite] flex h-10 w-10 items-center justify-center"
-                            >
-                              <img
-                                src={item.src}
-                                alt={item.name}
-                                className={`h-7 w-7 sm:h-8 sm:w-8 object-contain transition-transform duration-300 hover:scale-110 ${
-                                  isDark
-                                    ? "brightness-0 invert opacity-85 hover:opacity-100 drop-shadow-[0_2px_10px_rgba(255,255,255,0.12)]"
-                                    : "grayscale opacity-80 hover:grayscale-0 hover:opacity-100 drop-shadow-[0_2px_8px_rgba(24,23,21,0.12)]"
-                                }`}
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Inner Orbital Ring */}
-                  <div
-                    className={`relative flex h-[176px] w-[176px] sm:h-[208px] sm:w-[208px] items-center justify-center rounded-full border border-dashed ${
-                      isDark ? "border-[#d95338]/25" : "border-[#d95338]/30"
-                    }`}
-                  >
-                    <div className="absolute inset-0 animate-[spin_22s_linear_infinite]">
-                      {INNER_ORBIT.map((item) => (
-                        <div
-                          key={item.name}
-                          className="absolute inset-0"
-                          style={{ transform: `rotate(${item.deg}deg)` }}
-                        >
-                          <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2">
-                            <div style={{ transform: `rotate(-${item.deg}deg)` }}>
-                              <div
-                                title={item.name}
-                                className="animate-[spin_22s_linear_infinite_reverse] flex h-9 w-9 items-center justify-center"
-                              >
-                                <img
-                                  src={item.src}
-                                  alt={item.name}
-                                  className={`h-6 w-6 sm:h-7 sm:w-7 object-contain transition-transform duration-300 hover:scale-110 ${
-                                    isDark
-                                      ? "brightness-0 invert opacity-85 hover:opacity-100 drop-shadow-[0_2px_10px_rgba(255,255,255,0.12)]"
-                                      : "grayscale opacity-80 hover:grayscale-0 hover:opacity-100 drop-shadow-[0_2px_8px_rgba(24,23,21,0.12)]"
-                                  }`}
-                                />
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* Center Runmark Logo */}
-                    <div
-                      className={`relative z-20 flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-2xl border transition-transform duration-500 hover:scale-105 ${
-                        isDark
-                          ? "border-white/15 bg-[#191614] shadow-[0_0_50px_-10px_rgba(217,83,56,0.35)]"
-                          : "border-[#181715]/10 bg-[#141311] shadow-[0_20px_50px_-15px_rgba(217,83,56,0.35)]"
-                      }`}
-                    >
-                      <img
-                        src="/runmark%20logo.svg"
-                        alt="Runmark"
-                        className="h-14 w-14 sm:h-16 sm:w-16 object-contain"
-                      />
-                    </div>
-                  </div>
+                  <img
+                    src="/runmark%20logo.svg"
+                    alt="Runmark"
+                    className="h-14 w-14 sm:h-16 sm:w-16 object-contain"
+                  />
                 </div>
+
+                {/* Inner Orbit */}
+                <OrbitingCircles
+                  radius={92}
+                  duration={22}
+                  iconSize={34}
+                  pathClassName={
+                    isDark
+                      ? "stroke-[#d95338]/25 [stroke-dasharray:4_4]"
+                      : "stroke-[#d95338]/30 [stroke-dasharray:4_4]"
+                  }
+                >
+                  {INNER_ORBIT.map((item) => (
+                    <img
+                      key={item.name}
+                      src={item.src}
+                      alt={item.name}
+                      title={item.name}
+                      className={`h-7 w-7 object-contain transition-transform duration-300 hover:scale-110 ${
+                        isDark
+                          ? "brightness-0 invert opacity-85 hover:opacity-100"
+                          : "grayscale opacity-80 hover:grayscale-0 hover:opacity-100"
+                      }`}
+                    />
+                  ))}
+                </OrbitingCircles>
+
+                {/* Outer Orbit */}
+                <OrbitingCircles
+                  radius={148}
+                  duration={32}
+                  reverse
+                  iconSize={38}
+                  pathClassName={
+                    isDark ? "stroke-white/10" : "stroke-[#181715]/10"
+                  }
+                >
+                  {OUTER_ORBIT.map((item) => (
+                    <img
+                      key={item.name}
+                      src={item.src}
+                      alt={item.name}
+                      title={item.name}
+                      className={`h-8 w-8 object-contain transition-transform duration-300 hover:scale-110 ${
+                        isDark
+                          ? "brightness-0 invert opacity-85 hover:opacity-100"
+                          : "grayscale opacity-80 hover:grayscale-0 hover:opacity-100"
+                      }`}
+                    />
+                  ))}
+                </OrbitingCircles>
               </div>
             </div>
           </div>
