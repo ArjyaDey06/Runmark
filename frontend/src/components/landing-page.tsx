@@ -4,20 +4,23 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  ArrowDown,
   ArrowRight,
   ArrowUpRight,
-  Bell,
   CheckCircle2,
-  Cpu,
-  GitBranch,
-  Lock,
+  FolderGit2,
+  LayoutDashboard,
   Moon,
   Play,
+  Rocket,
+  Search,
+  Settings,
   ShieldAlert,
   ShieldCheck,
+  Sparkles,
   Sun,
-  Terminal,
   Users,
+  Webhook,
   XCircle,
 } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
@@ -37,67 +40,28 @@ const LOG_LINES: { num: string; text: string; kind?: "err" | "dim" }[] = [
   },
 ];
 
-const STAGES = [
-  {
-    badge: "Webhook received",
-    tone: "amber",
-    status: "workflow_run.completed · failure",
-  },
-  {
-    badge: "Slicing logs",
-    tone: "sky",
-    status: "Isolating failing window L34–L48",
-  },
-  {
-    badge: "Investigating",
-    tone: "sky",
-    status: "Groq analyzing root cause...",
-  },
-  {
-    badge: "Verified",
-    tone: "emerald",
-    status: "2 of 2 citations matched verbatim",
-  },
-] as const;
-
-const PIPELINE = [
-  {
-    step: "01",
-    time: "< 50 ms",
-    title: "Verified ingestion",
-    body: "GitHub webhooks and Vercel/Railway deploy events are verified, deduplicated, and queued before anything blocks.",
-  },
-  {
-    step: "02",
-    time: "~1 s",
-    title: "Log slicing",
-    body: "A background worker fetches failed build or runtime logs, strips ANSI noise, and isolates the failing window.",
-  },
-  {
-    step: "03",
-    time: "~2 s",
-    title: "Structured diagnosis",
-    body: "Groq or local Ollama returns strict JSON: category, root cause, suggested fix, and confidence.",
-  },
-  {
-    step: "04",
-    time: "instant",
-    title: "Citation check",
-    body: "Every quoted line is matched verbatim against the real log in Python. Anything unproven is marked inconclusive.",
-  },
+const INTEGRATIONS = [
+  { name: "GitHub", src: "/github-actions.svg" },
+  { name: "Vercel", src: "/vercel-icon.svg" },
+  { name: "Railway", src: "/railway-icon.svg" },
+  { name: "Groq", src: "/groq.svg" },
+  { name: "Ollama", src: "/ollama-icon.svg" },
+  { name: "Slack", src: "/slack-icon.svg" },
+  { name: "Discord", src: "/discord-icon.svg" },
+  { name: "Email", src: "/google-gmail.svg" },
 ];
 
-const STACK = [
-  "GitHub Actions",
-  "Vercel",
-  "Railway",
-  "FastAPI",
-  "Next.js",
-  "Redis + ARQ",
-  "Groq",
-  "Slack",
-  "Discord",
+const HERO_LOGOS = [
+  { name: "GitHub", src: "/github-icon.svg" },
+  { name: "Vercel", src: "/vercel-icon.svg" },
+  { name: "Railway", src: "/railway-icon.svg" },
+  { name: "Groq", src: "/groq.svg" },
+  { name: "Ollama", src: "/ollama-icon.svg" },
+  { name: "Slack", src: "/slack-icon.svg" },
+  { name: "Discord", src: "/discord-icon.svg" },
 ];
+
+const MINI_BARS = [38, 62, 45, 78, 54, 90, 42, 68, 84, 52, 95, 72];
 
 function GoogleIcon({ className = "h-4 w-4" }: { className?: string }) {
   return (
@@ -113,8 +77,8 @@ function GoogleIcon({ className = "h-4 w-4" }: { className?: string }) {
 export function LandingPage() {
   const router = useRouter();
   const { enterDemo } = useAuth();
-  const [stageIdx, setStageIdx] = useState(3);
-  const [activeTab, setActiveTab] = useState<"investigation" | "logs">("investigation");
+  const [heroTab, setHeroTab] = useState<"investigation" | "logs" | "details">("investigation");
+  const [rangeTab, setRangeTab] = useState<"7d" | "14d" | "30d">("14d");
   const [signingIn, setSigningIn] = useState(false);
   const [isDark, setIsDark] = useState(false);
 
@@ -123,13 +87,6 @@ export function LandingPage() {
       const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
       if (saved === "dark") setIsDark(true);
     }
-  }, []);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setStageIdx((prev) => (prev + 1) % STAGES.length);
-    }, 2400);
-    return () => clearInterval(timer);
   }, []);
 
   function toggleTheme() {
@@ -154,16 +111,12 @@ export function LandingPage() {
     }
   }
 
-  const stage = STAGES[stageIdx];
-  const showLogs = stageIdx >= 1;
-  const showVerdict = stageIdx === 3;
-
   // Theme tokens
   const bgPage = isDark ? "bg-[#0d0c0b] text-[#f4f0e8]" : "bg-[#faf8f5] text-[#181715]";
   const borderCol = isDark ? "border-white/10" : "border-[#e6e1d7]";
-  const surfaceBg = isDark ? "bg-[#151311]" : "bg-white";
-  const subSurfaceBg = isDark ? "bg-[#1b1815]" : "bg-[#faf8f5]";
-  const mutedText = isDark ? "text-[#9e9689]" : "text-[#6b655c]";
+  const cardBg = isDark ? "bg-[#151311]" : "bg-white";
+  const subBg = isDark ? "bg-[#1b1815]" : "bg-[#faf8f5]";
+  const mutedText = isDark ? "text-[#a39b8e]" : "text-[#6b655c]";
   const subtleText = isDark ? "text-[#7a7367]" : "text-[#8c8579]";
   const coralText = isDark ? "text-[#eb6a4d]" : "text-[#d95338]";
   const primaryBtn = isDark
@@ -195,11 +148,11 @@ export function LandingPage() {
             <a href="#how" className="hover:text-current transition-colors">
               How it works
             </a>
-            <a href="#evidence" className="hover:text-current transition-colors">
-              Verification
-            </a>
-            <a href="#features" className="hover:text-current transition-colors">
+            <a href="#why" className="hover:text-current transition-colors">
               Features
+            </a>
+            <a href="#integrations" className="hover:text-current transition-colors">
+              Integrations
             </a>
             <a
               href={REPO_URL}
@@ -212,7 +165,6 @@ export function LandingPage() {
           </nav>
 
           <div className="flex items-center gap-2">
-            {/* Theme Toggle Pill */}
             <button
               type="button"
               onClick={toggleTheme}
@@ -226,7 +178,6 @@ export function LandingPage() {
                 <Moon className="h-3.5 w-3.5 text-[#5e5950]" />
               )}
             </button>
-
             <Link
               href="/login"
               className={`hidden sm:inline-flex px-3 py-1.5 text-xs font-medium transition-colors ${mutedText} hover:text-current`}
@@ -245,34 +196,24 @@ export function LandingPage() {
         </div>
       </header>
 
-      {/* 2-Column Asymmetric Hero */}
-      <section className={`relative overflow-hidden border-b ${borderCol}`}>
-        {/* Ambient backdrop: fine grid in light, warm coral glow in dark */}
+      {/* HERO: 2-Column Editorial + Tilted Mini-App Window */}
+      <section className="relative overflow-hidden">
         {isDark ? (
           <div
             aria-hidden
-            className="pointer-events-none absolute -top-24 right-[-10%] h-[420px] w-[520px] rounded-full bg-[#d95338]/20 blur-[120px]"
+            className="pointer-events-none absolute -top-24 right-[-8%] h-[420px] w-[520px] rounded-full bg-[#d95338]/20 blur-[120px]"
           />
         ) : (
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 opacity-[0.55]"
-            style={{
-              backgroundImage:
-                "linear-gradient(#ebe6dc 1px, transparent 1px), linear-gradient(90deg, #ebe6dc 1px, transparent 1px)",
-              backgroundSize: "56px 56px",
-              maskImage:
-                "radial-gradient(ellipse 75% 65% at 60% 35%, black 25%, transparent 80%)",
-              WebkitMaskImage:
-                "radial-gradient(ellipse 75% 65% at 60% 35%, black 25%, transparent 80%)",
-            }}
+            className="pointer-events-none absolute -top-20 right-[-8%] h-[440px] w-[440px] rounded-full border border-[#e6e1d7]/70"
           />
         )}
 
-        <div className="relative mx-auto max-w-6xl px-4 sm:px-6 pt-14 pb-16 md:pt-20 md:pb-24">
+        <div className="relative mx-auto max-w-6xl px-4 sm:px-6 pt-12 pb-14 md:pt-16 md:pb-20">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-            {/* Left Copy Column */}
-            <div className="lg:col-span-6 space-y-6 animate-fade-up">
+            {/* Left Copy */}
+            <div className="lg:col-span-5 space-y-5 animate-fade-up">
               <div
                 className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-[11px] ${
                   isDark
@@ -281,10 +222,10 @@ export function LandingPage() {
                 }`}
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-[#d95338] animate-pulse" />
-                CI &amp; Deployments · Evidence-verified
+                Live Demo Available
               </div>
 
-              <h1 className="text-[44px] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-6xl lg:text-[64px]">
+              <h1 className="text-[44px] font-semibold leading-[1.01] tracking-[-0.04em] sm:text-5xl lg:text-[58px]">
                 Every red build
                 <br />
                 <span className={`font-serif-display font-normal italic tracking-[-0.02em] ${coralText}`}>
@@ -292,408 +233,600 @@ export function LandingPage() {
                 </span>
               </h1>
 
-              <p className={`max-w-lg text-base leading-relaxed md:text-[17px] ${mutedText}`}>
+              <p className={`max-w-md text-[15px] leading-relaxed ${mutedText}`}>
                 Monitor GitHub Actions, Vercel, and Railway. Catch failures the
-                moment they happen, and get root-cause reports backed by verbatim
-                log citations.
+                moment they happen, and get root-cause reports with verified log
+                evidence.
               </p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
                 <button
                   type="button"
                   onClick={enterDemo}
-                  className={`inline-flex items-center gap-2 rounded-md px-5 py-2.5 text-sm font-medium shadow-sm transition-all ${primaryBtn}`}
+                  className={`inline-flex items-center gap-2 rounded-md px-4 py-2.5 text-xs font-medium shadow-sm transition-all ${primaryBtn}`}
                 >
-                  <Play className="h-3.5 w-3.5 fill-current" />
+                  <Play className="h-3 w-3 fill-current" />
                   Try the live demo
+                  <ArrowRight className="h-3 w-3" />
                 </button>
+                <a
+                  href="#how"
+                  className={`inline-flex items-center gap-1.5 rounded-md border px-4 py-2.5 text-xs font-medium transition-colors ${secondaryBtn}`}
+                >
+                  Learn more
+                  <ArrowDown className="h-3 w-3" />
+                </a>
                 <button
                   type="button"
                   onClick={handleGoogleLogin}
                   disabled={signingIn}
-                  className={`inline-flex items-center gap-2.5 rounded-md border px-5 py-2.5 text-sm font-medium transition-colors disabled:opacity-60 ${secondaryBtn}`}
+                  className={`inline-flex items-center gap-2 rounded-md border px-3.5 py-2.5 text-xs font-medium transition-colors disabled:opacity-60 ${secondaryBtn}`}
                 >
-                  <GoogleIcon className="h-4 w-4" />
-                  {signingIn ? "Signing in..." : "Continue with Google"}
+                  <GoogleIcon className="h-3.5 w-3.5" />
+                  {signingIn ? "Signing in..." : "Google"}
                 </button>
               </div>
 
-              {/* Compact Stack Strip */}
-              <div className={`pt-4 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[11px] ${subtleText}`}>
-                {STACK.slice(0, 6).map((item) => (
-                  <span key={item} className="inline-flex items-center gap-1.5">
-                    <span className="h-1 w-1 rounded-full bg-[#d95338]/70" />
-                    {item}
+              {/* Mini Stack Bar */}
+              <div className="pt-4 flex flex-wrap items-center gap-2.5">
+                {HERO_LOGOS.map((item) => (
+                  <span
+                    key={item.name}
+                    title={item.name}
+                    className={`group inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${borderCol} ${cardBg}`}
+                  >
+                    <img
+                      src={item.src}
+                      alt={item.name}
+                      className={`h-4 w-4 object-contain transition-all ${
+                        isDark
+                          ? "brightness-0 invert opacity-75 group-hover:opacity-100"
+                          : "grayscale opacity-75 group-hover:grayscale-0 group-hover:opacity-100"
+                      }`}
+                    />
                   </span>
                 ))}
               </div>
             </div>
 
-            {/* Right Layered Incident Window */}
-            <div className="lg:col-span-6 relative animate-fade-up [animation-delay:120ms]">
+            {/* Right Full Mini-App Window */}
+            <div className="lg:col-span-7 animate-fade-up [animation-delay:120ms]">
               <div
-                className={`rounded-2xl border p-1.5 shadow-2xl transition-colors ${
+                className={`rounded-2xl border p-1.5 transition-transform duration-500 lg:rotate-[0.75deg] hover:rotate-0 ${borderCol} ${
                   isDark
-                    ? "border-white/10 bg-[#1a1714]/80 shadow-black/60"
-                    : "border-[#ded8cc] bg-white/80 shadow-[0_32px_70px_-30px_rgba(24,23,21,0.28)]"
-                } backdrop-blur`}
+                    ? "bg-[#191614]/90 shadow-[0_30px_70px_-20px_rgba(0,0,0,0.75)]"
+                    : "bg-white/90 shadow-[0_32px_70px_-28px_rgba(24,23,21,0.22)]"
+                }`}
               >
-                <div className={`overflow-hidden rounded-xl border ${borderCol} ${surfaceBg}`}>
-                  {/* Window Top Bar */}
-                  <div className={`flex items-center justify-between border-b px-4 py-2.5 ${borderCol} ${subSurfaceBg}`}>
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fdf1ee] px-2 py-0.5 font-mono text-[10px] font-medium text-[#b93822]">
-                        <XCircle className="h-3 w-3 text-[#d95338]" />
-                        Workflow Failed
-                      </span>
-                      <span className={`hidden sm:inline font-mono text-[11px] truncate ${subtleText}`}>
-                        #41 · 12m ago
-                      </span>
+                <div className={`overflow-hidden rounded-xl border ${borderCol} ${cardBg}`}>
+                  {/* macOS Chrome */}
+                  <div className={`flex items-center justify-between border-b px-3.5 py-2 ${borderCol} ${subBg}`}>
+                    <div className="flex items-center gap-1.5">
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#e57368]/70" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#e6b450]/70" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#5fb383]/70" />
                     </div>
-                    <span
-                      className={`rounded border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider ${
-                        stage.tone === "emerald"
-                          ? "border-[#cfe3d6] bg-[#eef6f1] text-[#286646]"
-                          : stage.tone === "amber"
-                            ? "border-[#f0dcb4] bg-[#fdf6e9] text-[#9a6315]"
-                            : "border-[#c7def2] bg-[#eef5fb] text-[#245e8f]"
-                      }`}
-                    >
-                      {stage.badge}
+                    <span className={`font-mono text-[10px] ${subtleText}`}>
+                      runmarkdev.vercel.app
+                    </span>
+                    <span className="h-4 w-4 rounded-full bg-[#d95338]/20 text-[9px] font-bold flex items-center justify-center text-[#d95338]">
+                      A
                     </span>
                   </div>
 
-                  {/* Progress line */}
-                  <div className={`h-[2px] w-full ${isDark ? "bg-white/5" : "bg-[#efeae1]"}`}>
-                    <div
-                      className="h-full bg-[#d95338] transition-all duration-700 ease-out"
-                      style={{ width: `${((stageIdx + 1) / STAGES.length) * 100}%` }}
-                    />
-                  </div>
-
-                  {/* Tabs */}
-                  <div className={`flex items-center gap-5 border-b px-4 pt-2.5 text-xs ${borderCol}`}>
-                    {(["investigation", "logs"] as const).map((t) => (
-                      <button
-                        key={t}
-                        type="button"
-                        onClick={() => setActiveTab(t)}
-                        className={`pb-2 font-medium capitalize border-b-2 transition-colors ${
-                          activeTab === t
-                            ? `border-[#d95338] ${isDark ? "text-[#f4f0e8]" : "text-[#181715]"}`
-                            : `border-transparent ${subtleText}`
-                        }`}
-                      >
-                        {t}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Body */}
-                  <div className="p-4 sm:p-5 space-y-4">
-                    {activeTab === "investigation" ? (
-                      <>
-                        {/* Steps preview */}
-                        <div className="grid grid-cols-3 gap-2 font-mono text-[10.5px]">
-                          <div className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 ${borderCol} ${subSurfaceBg}`}>
-                            <CheckCircle2 className="h-3 w-3 text-[#4e8567]" />
-                            Build
-                          </div>
-                          <div className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 ${borderCol} ${subSurfaceBg}`}>
-                            <XCircle className="h-3 w-3 text-[#d95338]" />
-                            <span className={coralText}>pytest</span>
-                          </div>
-                          <div className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 ${borderCol} ${subSurfaceBg} ${subtleText}`}>
-                            <GitBranch className="h-3 w-3" />
-                            main
-                          </div>
-                        </div>
-
-                        {/* Verdict */}
-                        <div className={`rounded-lg border p-3.5 space-y-1.5 ${borderCol} ${subSurfaceBg}`}>
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-semibold">
-                              Root Cause Identified
-                            </span>
-                            <span className="rounded border border-[#cfe3d6] bg-[#eef6f1] px-1.5 py-0.5 font-mono text-[10px] text-[#286646]">
-                              92% verified
-                            </span>
-                          </div>
-                          <p className={`text-xs leading-relaxed ${mutedText}`}>
-                            <code className="font-mono">POST /api/v1/checkout</code> returned HTTP 500 while{" "}
-                            <code className="font-mono">test_checkout</code> asserts 200.
-                          </p>
-                        </div>
-                      </>
-                    ) : null}
-
-                    {/* Evidence Logs */}
-                    <div className={`rounded-lg border p-3 font-mono text-[11px] leading-6 ${borderCol} ${isDark ? "bg-[#0d0c0b]" : "bg-[#faf8f5]"}`}>
-                      {LOG_LINES.map((line, i) => {
-                        const visible = showLogs || i < 2;
-                        const err = showLogs && line.kind === "err";
+                  {/* Mini App Grid: Left Mini Sidebar + Right Content */}
+                  <div className="grid grid-cols-1 sm:grid-cols-12">
+                    {/* Mini Sidebar */}
+                    <div className={`hidden sm:flex sm:col-span-3 flex-col gap-1 border-r p-3 text-[11px] ${borderCol} ${subBg}`}>
+                      <div className={`mb-2 px-2 font-mono text-[10px] uppercase ${subtleText}`}>
+                        Acme Eng
+                      </div>
+                      {[
+                        { label: "Overview", icon: LayoutDashboard, active: false },
+                        { label: "Incidents", icon: ShieldAlert, active: true },
+                        { label: "Deployments", icon: Rocket, active: false },
+                        { label: "Repositories", icon: FolderGit2, active: false },
+                        { label: "Settings", icon: Settings, active: false },
+                      ].map((item) => {
+                        const Icon = item.icon;
                         return (
                           <div
-                            key={line.num}
-                            className={`flex gap-3 rounded px-1.5 transition-all duration-300 ${
-                              visible ? "opacity-100" : "opacity-25"
-                            } ${
-                              err
+                            key={item.label}
+                            className={`flex items-center gap-2 rounded-md px-2 py-1.5 ${
+                              item.active
                                 ? isDark
-                                  ? "bg-[#d95338]/15 text-[#f28b75]"
-                                  : "bg-[#fdf1ee] text-[#b93822]"
-                                : line.kind === "dim"
-                                  ? subtleText
-                                  : mutedText
+                                  ? "bg-[#eb6a4d]/15 text-[#eb6a4d] font-medium"
+                                  : "bg-[#fdf1ee] text-[#b93822] font-medium"
+                                : mutedText
                             }`}
                           >
-                            <span className={`w-5 shrink-0 select-none ${subtleText}`}>
-                              {line.num}
-                            </span>
-                            <span className="truncate">{line.text}</span>
+                            <Icon className="h-3 w-3 shrink-0" />
+                            <span className="truncate">{item.label}</span>
                           </div>
                         );
                       })}
                     </div>
+
+                    {/* Mini Incident Content */}
+                    <div className="sm:col-span-9 p-4 space-y-3">
+                      <div
+                        className={`flex items-center justify-between rounded-lg border px-3 py-2 ${
+                          isDark
+                            ? "border-[#eb6a4d]/25 bg-[#eb6a4d]/10"
+                            : "border-[#f2cbc3] bg-[#fdf1ee]"
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <XCircle className="h-3.5 w-3.5 text-[#d95338]" />
+                          <span className="text-xs font-semibold text-[#b93822]">
+                            Workflow Failed
+                          </span>
+                        </div>
+                        <span className={`font-mono text-[10px] ${subtleText}`}>
+                          #41 · 12m ago
+                        </span>
+                      </div>
+
+                      {/* Tabs */}
+                      <div className={`flex items-center gap-4 border-b text-[11px] ${borderCol}`}>
+                        {(["investigation", "logs", "details"] as const).map((t) => (
+                          <button
+                            key={t}
+                            type="button"
+                            onClick={() => setHeroTab(t)}
+                            className={`pb-1.5 capitalize border-b-2 transition-colors ${
+                              heroTab === t
+                                ? "border-[#d95338] font-medium"
+                                : `border-transparent ${subtleText}`
+                            }`}
+                          >
+                            {t}
+                          </button>
+                        ))}
+                      </div>
+
+                      {heroTab !== "logs" && (
+                        <div className={`rounded-lg border p-3 space-y-1 ${borderCol} ${subBg}`}>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-semibold">
+                              Root Cause Identified
+                            </span>
+                            <span className="inline-flex items-center gap-1 rounded-full border border-[#cfe3d6] bg-[#eef6f1] px-2 py-0.5 font-mono text-[9.5px] text-[#286646]">
+                              Verified ✓
+                            </span>
+                          </div>
+                          <p className={`text-[11.5px] leading-relaxed ${mutedText}`}>
+                            Checkout returned HTTP 500 while{" "}
+                            <code className="font-mono">test_checkout</code> asserts 200.
+                          </p>
+                        </div>
+                      )}
+
+                      {heroTab !== "details" && (
+                        <div>
+                          <p className={`mb-1.5 font-mono text-[10px] uppercase ${subtleText}`}>
+                            Evidence
+                          </p>
+                          <div className={`rounded-lg border p-2.5 font-mono text-[10.5px] leading-5 ${borderCol} ${isDark ? "bg-[#0d0c0b]" : "bg-[#faf8f5]"}`}>
+                            {LOG_LINES.map((line) => (
+                              <div
+                                key={line.num}
+                                className={`flex gap-2.5 rounded px-1 ${
+                                  line.kind === "err"
+                                    ? isDark
+                                      ? "bg-[#d95338]/15 text-[#f28b75]"
+                                      : "bg-[#fdf1ee] text-[#b93822]"
+                                    : subtleText
+                                }`}
+                              >
+                                <span className="w-4 shrink-0 select-none opacity-60">
+                                  {line.num}
+                                </span>
+                                <span className="truncate">{line.text}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
-
-              {/* Floating Verified Pill */}
-              <div
-                className={`hidden sm:flex absolute -bottom-5 -right-2 items-center gap-3 rounded-xl border px-4 py-2.5 shadow-xl transition-all duration-500 ${borderCol} ${surfaceBg} ${
-                  showVerdict ? "opacity-100 translate-y-0" : "opacity-90 translate-y-0.5"
-                }`}
-              >
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#eef6f1]">
-                  <ShieldCheck className="h-4 w-4 text-[#286646]" />
-                </span>
-                <div>
-                  <p className="text-xs font-semibold">Root cause verified</p>
-                  <p className={`font-mono text-[10px] ${subtleText}`}>
-                    Matched against job logs
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* 3-Column Feature Strip right inside hero */}
-          <div className={`mt-16 grid grid-cols-1 divide-y md:grid-cols-3 md:divide-x md:divide-y-0 rounded-xl border ${borderCol} ${surfaceBg} ${isDark ? "divide-white/10" : "divide-[#e6e1d7]"}`}>
-            <div className="p-5 flex items-start gap-3">
-              <ShieldCheck className={`h-4 w-4 mt-0.5 shrink-0 ${coralText}`} />
-              <div>
-                <p className="text-sm font-semibold">Verified ingestion</p>
-                <p className={`mt-1 text-xs leading-relaxed ${mutedText}`}>
-                  HMAC-verified webhooks, delivery-ID dedup, and Vercel/Railway deploy sync.
-                </p>
-              </div>
-            </div>
-            <div className="p-5 flex items-start gap-3">
-              <Cpu className={`h-4 w-4 mt-0.5 shrink-0 ${coralText}`} />
-              <div>
-                <p className="text-sm font-semibold">A cause, with proof</p>
-                <p className={`mt-1 text-xs leading-relaxed ${mutedText}`}>
-                  Every quoted line is checked verbatim against the real log. No guesses.
-                </p>
-              </div>
-            </div>
-            <div className="p-5 flex items-start gap-3">
-              <Users className={`h-4 w-4 mt-0.5 shrink-0 ${coralText}`} />
-              <div>
-                <p className="text-sm font-semibold">Built for teams</p>
-                <p className={`mt-1 text-xs leading-relaxed ${mutedText}`}>
-                  Multi-workspace RBAC plus deduplicated Email, Slack, and Discord alerts.
-                </p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* How it works */}
-      <section id="how" className={`border-b ${borderCol} ${surfaceBg}`}>
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-20 md:py-24">
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-4 lg:sticky lg:top-24 self-start space-y-4">
-              <h2 className="text-3xl font-semibold leading-[1.1] tracking-[-0.03em] md:text-[40px]">
-                From red build to{" "}
+      {/* SECTION 01: WHY RUNMARK */}
+      <section id="why" className={`border-t ${borderCol}`}>
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-14 md:py-16">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
+            <div className="lg:col-span-4 space-y-2">
+              <p className={`font-mono text-[10px] uppercase tracking-widest ${subtleText}`}>
+                / 01 · Why Runmark
+              </p>
+              <h2 className="text-2xl font-semibold leading-tight tracking-[-0.025em] sm:text-3xl">
+                A deeper look into every{" "}
                 <span className={`font-serif-display font-normal italic ${coralText}`}>
-                  verified answer
-                </span>{" "}
-                in seconds.
+                  failure.
+                </span>
               </h2>
-              <p className={`text-sm leading-relaxed ${mutedText}`}>
-                Ingestion returns immediately. Log parsing, AI diagnosis, and alerts
-                run asynchronously in Redis + ARQ.
+              <p className={`text-xs leading-relaxed ${mutedText}`}>
+                From raw runner logs to verified diagnosis — with complete
+                transparency.
               </p>
             </div>
 
-            <ol className="lg:col-span-8 relative">
-              <span
-                aria-hidden
-                className={`absolute left-[19px] top-3 bottom-3 w-px bg-gradient-to-b from-[#d95338] ${
-                  isDark ? "via-white/15 to-white/10" : "via-[#e6e1d7] to-[#e6e1d7]"
-                }`}
-              />
-              {PIPELINE.map((item) => (
-                <li key={item.step} className="relative flex gap-6 pb-10 last:pb-0">
-                  <span
-                    className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border font-mono text-xs font-medium ${borderCol} ${surfaceBg} ${coralText}`}
-                  >
-                    {item.step}
+            <div className={`lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x rounded-xl border ${borderCol} ${cardBg} ${isDark ? "divide-white/10" : "divide-[#e6e1d7]"}`}>
+                <div className="p-5 space-y-2">
+                  <span className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border ${borderCol} ${subBg}`}>
+                    <ShieldCheck className={`h-4 w-4 ${coralText}`} />
                   </span>
-                  <div className="pt-1.5 flex-1">
-                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <h3 className="text-base font-semibold">{item.title}</h3>
-                      <span className={`font-mono text-[11px] ${subtleText}`}>{item.time}</span>
-                    </div>
-                    <p className={`mt-1.5 max-w-lg text-sm leading-relaxed ${mutedText}`}>
-                      {item.body}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
+                  <h3 className="text-sm font-semibold">Verified ingestion</h3>
+                  <p className={`text-xs leading-relaxed ${mutedText}`}>
+                    GitHub webhooks are HMAC-verified, deduplicated by delivery ID, and stored safely.
+                  </p>
+                </div>
+                <div className="p-5 space-y-2">
+                  <span className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border ${borderCol} ${subBg}`}>
+                    <Search className={`h-4 w-4 ${coralText}`} />
+                  </span>
+                  <h3 className="text-sm font-semibold">A cause, with proof</h3>
+                  <p className={`text-xs leading-relaxed ${mutedText}`}>
+                    Every quoted line is matched verbatim against the real job or deploy log.
+                  </p>
+                </div>
+                <div className="p-5 space-y-2">
+                  <span className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border ${borderCol} ${subBg}`}>
+                    <Users className={`h-4 w-4 ${coralText}`} />
+                  </span>
+                  <h3 className="text-sm font-semibold">Team-ready</h3>
+                  <p className={`text-xs leading-relaxed ${mutedText}`}>
+                    Personal &amp; team workspaces, RBAC roles, and Email, Slack &amp; Discord alerts.
+                  </p>
+                </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Evidence */}
-      <section id="evidence" className={`border-b ${borderCol} bg-[#141311] text-[#f4f0e8]`}>
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-20 md:py-24">
-          <div className="max-w-2xl space-y-4">
-            <h2 className="text-3xl font-semibold leading-[1.08] tracking-[-0.03em] md:text-[44px]">
-              If the log doesn&apos;t prove it,{" "}
-              <span className="font-serif-display font-normal italic text-[#e8735b]">
-                Runmark won&apos;t say it.
+      {/* SECTION 02: CONTAINED DARK EVIDENCE BANNER */}
+      <section className="mx-auto w-full max-w-6xl px-4 sm:px-6 py-4">
+        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#141311] p-7 sm:p-10 text-[#f4f0e8] shadow-xl">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
+            <div className="lg:col-span-4 space-y-4">
+              <p className="font-mono text-[10px] uppercase tracking-widest text-[#8c8579]">
+                / 02 · The Investigation
+              </p>
+              <h2 className="text-3xl font-semibold leading-[1.08] tracking-[-0.03em]">
+                Evidence,{" "}
+                <span className="font-serif-display font-normal italic text-[#e8735b]">
+                  not guesses.
+                </span>
+              </h2>
+              <p className="text-xs leading-relaxed text-[#a8a194]">
+                Runmark&apos;s AI investigator reads your logs, isolates the error,
+                and checks every claim against actual log lines before alerting.
+              </p>
+              <a
+                href="#how"
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#faf8f5] px-3.5 py-2 text-xs font-medium text-[#181715] hover:bg-white transition-colors"
+              >
+                See how it works
+                <ArrowDown className="h-3 w-3" />
+              </a>
+            </div>
+
+            <div className="lg:col-span-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              {/* Unverified Claim Card */}
+              <div className="flex-1 rounded-2xl border border-white/10 bg-[#1c1a17] p-5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#f4f0e8]">
+                    <XCircle className="h-3.5 w-3.5 text-[#d95338]" />
+                    Failed Claim
+                  </span>
+                  <span className="rounded bg-white/10 px-2 py-0.5 font-mono text-[10px] text-[#a8a194]">
+                    Unverified
+                  </span>
+                </div>
+                <p className="text-sm text-[#e2dcd0]">
+                  &ldquo;Deployment failed due to memory limits.&rdquo;
+                </p>
+                <div className="flex items-center gap-1.5 border-t border-white/10 pt-3 font-mono text-[11px] text-[#e8735b]">
+                  <ShieldAlert className="h-3.5 w-3.5" />
+                  No matching log found → downgraded
+                </div>
+              </div>
+
+              <ArrowRight className="h-4 w-4 shrink-0 self-center text-[#7a7367] rotate-90 sm:rotate-0" />
+
+              {/* Verified Diagnosis Card */}
+              <div className="flex-1 rounded-2xl border border-[#5fb383]/30 bg-[#1c1a17] p-5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#f4f0e8]">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[#5fb383]" />
+                    Verified Diagnosis
+                  </span>
+                  <span className="rounded bg-[#286646]/30 px-2 py-0.5 font-mono text-[10px] text-[#6fd19b]">
+                    Verified
+                  </span>
+                </div>
+                <p className="text-sm text-[#e2dcd0]">
+                  &ldquo;Checkout returned HTTP 500 at line 36.&rdquo;
+                </p>
+                <div className="flex items-center gap-1.5 border-t border-white/10 pt-3 font-mono text-[11px] text-[#6fd19b]">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  Matched in logs at L34–L48
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 03: INTEGRATIONS */}
+      <section id="integrations" className="mx-auto w-full max-w-6xl px-4 sm:px-6 py-14 md:py-16">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
+          <div className="lg:col-span-4 space-y-2">
+            <p className={`font-mono text-[10px] uppercase tracking-widest ${subtleText}`}>
+              / 03 · Integrations
+            </p>
+            <h2 className="text-2xl font-semibold leading-tight tracking-[-0.025em] sm:text-3xl">
+              Works with{" "}
+              <span className={`font-serif-display font-normal italic ${coralText}`}>
+                your stack.
               </span>
             </h2>
-            <p className="text-sm leading-relaxed text-[#a8a194]">
-              Every excerpt returned by the model is checked character for character
-              against the fetched log. No match, no claim.
+            <p className={`text-xs leading-relaxed ${mutedText}`}>
+              Connect GitHub, Vercel, Railway, AI models, and alert channels in
+              one workspace.
             </p>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="rounded-xl border border-white/10 bg-[#1b1916] p-5">
-              <div className="mb-4 flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-sm font-medium">
-                  <ShieldCheck className="h-4 w-4 text-[#5fb383]" />
-                  Verified
+          <div className="lg:col-span-8 grid grid-cols-4 sm:grid-cols-8 gap-2.5">
+            {INTEGRATIONS.map((item) => (
+              <div
+                key={item.name}
+                className={`group flex flex-col items-center justify-center gap-2 rounded-xl border p-3 text-center transition-all hover:-translate-y-0.5 ${borderCol} ${cardBg}`}
+              >
+                <span
+                  className={`flex h-9 w-9 items-center justify-center rounded-lg ${subBg}`}
+                >
+                  <img
+                    src={item.src}
+                    alt={item.name}
+                    className={`h-5 w-5 object-contain transition-all group-hover:scale-110 ${
+                      isDark
+                        ? "brightness-0 invert opacity-75 group-hover:opacity-100"
+                        : "grayscale opacity-75 group-hover:grayscale-0 group-hover:opacity-100"
+                    }`}
+                  />
                 </span>
-                <span className="font-mono text-[10px] text-[#8c8579]">job:config L39</span>
+                <span className="text-[11px] font-medium">{item.name}</span>
               </div>
-              <pre className="overflow-x-auto rounded-lg border border-white/5 bg-[#12110f] p-3 font-mono text-[11.5px] leading-6 text-[#d9d3c7]">
-{`key = os.environ['STRIPE_SECRET_KEY']
-KeyError: 'STRIPE_SECRET_KEY'`}
-              </pre>
-              <p className="mt-4 text-xs leading-relaxed text-[#9e978b]">
-                Found verbatim in the log. Report ships at{" "}
-                <span className="text-[#5fb383]">95% confidence</span>.
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 04: FOR TEAMS (MINI DASHBOARD PREVIEW) */}
+      <section className={`border-t ${borderCol}`}>
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-14 md:py-16">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
+            <div className="lg:col-span-4 space-y-3">
+              <p className={`font-mono text-[10px] uppercase tracking-widest ${subtleText}`}>
+                / 04 · For Teams
               </p>
+              <h2 className="text-2xl font-semibold leading-tight tracking-[-0.025em] sm:text-3xl">
+                Built for teams that{" "}
+                <span className={`font-serif-display font-normal italic ${coralText}`}>
+                  ship.
+                </span>
+              </h2>
+              <p className={`text-xs leading-relaxed ${mutedText}`}>
+                Track repository health, unify CI &amp; deployment timelines, and
+                never miss a critical failure.
+              </p>
+              <button
+                type="button"
+                onClick={enterDemo}
+                className={`inline-flex items-center gap-1.5 rounded-md border px-3.5 py-2 text-xs font-medium transition-colors ${secondaryBtn}`}
+              >
+                Explore workspace
+                <ArrowRight className="h-3 w-3" />
+              </button>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-[#1b1916] p-5">
-              <div className="mb-4 flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-sm font-medium">
-                  <ShieldAlert className="h-4 w-4 text-[#e0a64a]" />
-                  Downgraded
-                </span>
-                <span className="font-mono text-[10px] text-[#8c8579]">job:e2e L88</span>
+            <div className="lg:col-span-8">
+              <div className={`rounded-2xl border p-5 shadow-sm ${borderCol} ${cardBg}`}>
+                <div className="flex items-center justify-between gap-3 pb-4 border-b border-inherit">
+                  <div className="flex items-center gap-2">
+                    <img
+                      src="/runmark%20logo.png"
+                      alt="Runmark"
+                      className="h-5 w-5 rounded object-cover"
+                    />
+                    <span className="text-xs font-semibold">Acme Engineering</span>
+                  </div>
+                  <div className={`inline-flex rounded-md border p-0.5 font-mono text-[10px] ${borderCol} ${subBg}`}>
+                    {(["7d", "14d", "30d"] as const).map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        onClick={() => setRangeTab(r)}
+                        className={`rounded px-2 py-0.5 transition-colors ${
+                          rangeTab === r
+                            ? isDark
+                              ? "bg-[#2a2521] text-[#f4f0e8]"
+                              : "bg-white text-[#181715] shadow-sm"
+                            : subtleText
+                        }`}
+                      >
+                        {r}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="pt-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  {/* Repo Health */}
+                  <div className={`rounded-xl border p-4 space-y-3 ${borderCol} ${subBg}`}>
+                    <p className="text-xs font-medium">Repository Health</p>
+                    <div className="flex items-center gap-4">
+                      <div className="relative flex h-14 w-14 items-center justify-center rounded-full border-4 border-[#4e8567] text-xs font-semibold">
+                        92%
+                      </div>
+                      <div className="space-y-1 text-[11px]">
+                        <p className="flex items-center gap-1.5">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#4e8567]" />
+                          Healthy <span className={`font-mono ${subtleText}`}>12</span>
+                        </p>
+                        <p className="flex items-center gap-1.5">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#d4942a]" />
+                          At Risk <span className={`font-mono ${subtleText}`}>1</span>
+                        </p>
+                        <p className="flex items-center gap-1.5">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#d95338]" />
+                          Failed <span className={`font-mono ${subtleText}`}>1</span>
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Recent Incidents */}
+                  <div className={`rounded-xl border p-4 space-y-2.5 ${borderCol} ${subBg}`}>
+                    <p className="text-xs font-medium">Recent Incidents</p>
+                    {[
+                      { id: "#41", time: "12m ago", status: "Failed", tone: "rose" },
+                      { id: "#40", time: "1h ago", status: "Resolved", tone: "emerald" },
+                      { id: "#39", time: "2h ago", status: "Resolved", tone: "emerald" },
+                    ].map((row) => (
+                      <div key={row.id} className="flex items-center justify-between text-[11px]">
+                        <span className="font-mono">
+                          {row.id}{" "}
+                          <span className={subtleText}>{row.time}</span>
+                        </span>
+                        <span
+                          className={`rounded px-1.5 py-0.5 font-mono text-[10px] ${
+                            row.tone === "rose"
+                              ? "bg-[#fdf1ee] text-[#b93822]"
+                              : "bg-[#eef6f1] text-[#286646]"
+                          }`}
+                        >
+                          {row.status}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Deployments Mini Bars */}
+                  <div className={`rounded-xl border p-4 flex flex-col justify-between ${borderCol} ${subBg}`}>
+                    <p className="text-xs font-medium">Deployments</p>
+                    <div className="mt-3 flex items-end gap-1.5 h-14">
+                      {MINI_BARS.map((h, idx) => (
+                        <span
+                          key={idx}
+                          className={`flex-1 rounded-t transition-all ${
+                            idx === 5 || idx === 10 ? "bg-[#d95338]" : "bg-[#d95338]/40"
+                          }`}
+                          style={{ height: `${h}%` }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </div>
               </div>
-              <pre className="overflow-x-auto rounded-lg border border-white/5 bg-[#12110f] p-3 font-mono text-[11.5px] leading-6 text-[#8c8579] line-through decoration-[#e0a64a]/60">
-{`TimeoutError: locator.click:
-Timeout 30000ms exceeded.`}
-              </pre>
-              <p className="mt-4 text-xs leading-relaxed text-[#9e978b]">
-                Not in the log. Marked{" "}
-                <span className="text-[#e0a64a]">inconclusive</span> instead of guessing.
-              </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Features Bento */}
-      <section id="features" className={`border-b ${borderCol}`}>
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-20 md:py-24">
-          <h2 className="max-w-xl text-3xl font-semibold leading-[1.1] tracking-[-0.03em] md:text-[40px]">
-            Built for solo developers{" "}
-            <span className="font-serif-display font-normal italic">and</span> teams.
-          </h2>
-
-          <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-6">
-            <div className={`md:col-span-4 rounded-2xl border p-6 ${borderCol} ${surfaceBg}`}>
-              <Users className={`h-4 w-4 ${coralText}`} />
-              <h3 className="mt-3 text-base font-semibold">Workspaces &amp; RBAC</h3>
-              <p className={`mt-1 max-w-md text-sm leading-relaxed ${mutedText}`}>
-                Auto-created personal workspace plus team workspaces with invite links
-                and owner, admin, or member roles.
+      {/* SECTION 05: HOW IT WORKS (4-STEP HORIZONTAL PIPELINE) */}
+      <section id="how" className={`border-t ${borderCol}`}>
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-14 md:py-16">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
+            <div className="lg:col-span-4 space-y-2">
+              <p className={`font-mono text-[10px] uppercase tracking-widest ${subtleText}`}>
+                / 05 · How it works
+              </p>
+              <h2 className="text-2xl font-semibold leading-tight tracking-[-0.025em] sm:text-3xl">
+                From a red build to a{" "}
+                <span className={`font-serif-display font-normal italic ${coralText}`}>
+                  verified
+                </span>{" "}
+                report.
+              </h2>
+              <p className={`text-xs leading-relaxed ${mutedText}`}>
+                An async pipeline built for fast, grounded debugging.
               </p>
             </div>
 
-            <div className={`md:col-span-2 rounded-2xl border p-6 ${borderCol} ${surfaceBg}`}>
-              <Lock className={`h-4 w-4 ${coralText}`} />
-              <h3 className="mt-3 text-base font-semibold">GitHub + Providers</h3>
-              <p className={`mt-1 text-sm leading-relaxed ${mutedText}`}>
-                Scoped GitHub App plus Vercel &amp; Railway deployment monitoring.
-              </p>
-            </div>
-
-            <div className={`md:col-span-2 rounded-2xl border p-6 ${borderCol} ${surfaceBg}`}>
-              <Cpu className={`h-4 w-4 ${coralText}`} />
-              <h3 className="mt-3 text-base font-semibold">Groq or Ollama</h3>
-              <p className={`mt-1 text-sm leading-relaxed ${mutedText}`}>
-                Fast cloud inference or local models on your own hardware.
-              </p>
-            </div>
-
-            <div className={`md:col-span-4 rounded-2xl border p-6 ${borderCol} ${surfaceBg}`}>
-              <Bell className={`h-4 w-4 ${coralText}`} />
-              <h3 className="mt-3 text-base font-semibold">Alerts where you already are</h3>
-              <p className={`mt-1 max-w-md text-sm leading-relaxed ${mutedText}`}>
-                Send finished investigations to Email, Slack, or Discord — tracked per
-                destination so retries never double-send.
-              </p>
+            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-4 gap-3">
+              {[
+                { icon: Webhook, title: "Ingest", sub: "Webhooks & Logs" },
+                { icon: Search, title: "Investigate", sub: "Slice & Analyze" },
+                { icon: Sparkles, title: "Diagnose", sub: "Verify Citations" },
+                { icon: CheckCircle2, title: "Notify", sub: "Alerts & Reports" },
+              ].map((step) => {
+                const Icon = step.icon;
+                return (
+                  <div
+                    key={step.title}
+                    className={`rounded-xl border p-4 text-center space-y-1.5 ${borderCol} ${cardBg}`}
+                  >
+                    <Icon className={`h-4 w-4 mx-auto ${coralText}`} />
+                    <p className="text-xs font-semibold">{step.title}</p>
+                    <p className={`text-[11px] ${subtleText}`}>{step.sub}</p>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Final CTA */}
-      <section>
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-20">
-          <div className="relative overflow-hidden rounded-3xl bg-[#181715] px-8 py-16 text-center md:py-20">
-            <div
-              aria-hidden
-              className="pointer-events-none absolute -top-32 left-1/2 h-64 w-[36rem] -translate-x-1/2 rounded-full bg-[#d95338]/25 blur-3xl"
-            />
-            <h2 className="relative text-4xl font-semibold leading-[1] tracking-[-0.035em] text-[#faf8f5] sm:text-6xl">
+      {/* BOTTOM DARK CTA */}
+      <section className="mx-auto w-full max-w-6xl px-4 sm:px-6 pb-12">
+        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#141311] px-7 py-12 sm:px-12 text-[#f4f0e8]">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-8 -bottom-10 text-[180px] font-bold leading-none text-[#d95338]/20 select-none"
+          >
+            R
+          </div>
+          <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+            <h2 className="text-3xl font-semibold leading-[1.05] tracking-[-0.03em] sm:text-4xl">
               Stop scrolling logs.
               <br />
               <span className="font-serif-display font-normal italic text-[#e8735b]">
                 Start knowing.
               </span>
             </h2>
-            <div className="relative mt-9 flex flex-wrap items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={enterDemo}
-                className="inline-flex items-center gap-2 rounded-md bg-[#faf8f5] px-5 py-2.5 text-sm font-medium text-[#181715] transition-colors hover:bg-white"
-              >
-                <Play className="h-3.5 w-3.5 fill-[#d95338] text-[#d95338]" />
-                Try the live demo
-              </button>
-              <button
-                type="button"
-                onClick={handleGoogleLogin}
-                disabled={signingIn}
-                className="inline-flex items-center gap-2.5 rounded-md border border-white/15 px-5 py-2.5 text-sm font-medium text-[#faf8f5] transition-colors hover:bg-white/5 disabled:opacity-60"
-              >
-                <GoogleIcon className="h-4 w-4" />
-                {signingIn ? "Signing in..." : "Continue with Google"}
-              </button>
+
+            <div className="space-y-3 max-w-sm">
+              <p className="text-xs leading-relaxed text-[#a8a194]">
+                Try Runmark today and turn your failed builds and deployments into
+                clear, verified answers.
+              </p>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={enterDemo}
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[#faf8f5] px-4 py-2 text-xs font-medium text-[#181715] hover:bg-white transition-colors"
+                >
+                  <Play className="h-3 w-3 fill-[#d95338] text-[#d95338]" />
+                  Try the live demo
+                </button>
+                <a
+                  href={REPO_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-white/15 px-4 py-2 text-xs font-medium text-[#f4f0e8] hover:bg-white/5 transition-colors"
+                >
+                  View on GitHub
+                  <ArrowUpRight className="h-3 w-3" />
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -701,9 +834,13 @@ Timeout 30000ms exceeded.`}
 
       {/* Footer */}
       <footer className={`mt-auto border-t ${borderCol}`}>
-        <div className={`mx-auto max-w-6xl px-4 sm:px-6 py-6 flex flex-col items-center justify-between gap-4 text-xs sm:flex-row ${mutedText}`}>
+        <div className={`mx-auto max-w-6xl px-4 sm:px-6 py-5 flex flex-col items-center justify-between gap-4 text-xs sm:flex-row ${mutedText}`}>
           <div className="flex items-center gap-2.5">
-            <Terminal className={`h-3.5 w-3.5 ${coralText}`} />
+            <img
+              src="/runmark%20logo.png"
+              alt="Runmark"
+              className="h-5 w-5 rounded object-cover"
+            />
             <span className={`font-semibold ${isDark ? "text-[#f4f0e8]" : "text-[#181715]"}`}>
               runmark
             </span>
