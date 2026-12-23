@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   CheckCircle2,
+  ChevronRight,
   Clock,
   ExternalLink,
   GitBranch,
@@ -201,17 +202,17 @@ export default function DeploymentsPage() {
               {filtered.map((dep) => (
                 <div
                   key={dep.id}
-                  className="px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#faf8f5] transition-colors"
+                  className="group px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 hover:bg-[#faf8f5] transition-colors"
                 >
-                  <div className="min-w-0 space-y-1">
+                  <Link
+                    href={`/deployments/${dep.id}`}
+                    className="flex-1 min-w-0 space-y-1"
+                  >
                     <div className="flex flex-wrap items-center gap-2">
                       <DeployStatusIcon status={dep.status} />
-                      <Link
-                        href={`/deployments/${dep.id}`}
-                        className="text-sm font-medium text-[#181715] hover:text-[#d95338] transition-colors truncate"
-                      >
+                      <span className="text-sm font-medium text-[#181715] group-hover:text-[#d95338] transition-colors truncate">
                         {dep.service_name}
-                      </Link>
+                      </span>
                       <Badge tone={statusTone(dep.status)}>{dep.status}</Badge>
                       <span className="font-mono text-[11px] text-[#7a7367]">
                         {dep.provider} · {dep.environment}
@@ -236,7 +237,7 @@ export default function DeploymentsPage() {
                         </span>
                       )}
                     </div>
-                  </div>
+                  </Link>
 
                   <div className="flex items-center gap-2 shrink-0">
                     {(dep.completed_at || dep.started_at || dep.created_at) && (
@@ -255,6 +256,13 @@ export default function DeploymentsPage() {
                         <ExternalLink className="h-3.5 w-3.5" />
                       </a>
                     )}
+                    <Link
+                      href={`/deployments/${dep.id}`}
+                      aria-label="Inspect deployment"
+                      className="text-[#bdb6a8] group-hover:text-[#181715] group-hover:translate-x-0.5 transition-all"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </Link>
                   </div>
                 </div>
               ))}

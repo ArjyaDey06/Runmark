@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   AlertTriangle,
   CheckCircle2,
+  ChevronRight,
   Clock,
   ExternalLink,
   RefreshCw,
@@ -175,22 +176,22 @@ export default function IncidentsPage() {
                 return (
                   <div
                     key={inc.id}
-                    className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#faf8f5] transition-colors"
+                    className="group px-4 sm:px-6 py-4 flex items-center justify-between gap-3 hover:bg-[#faf8f5] transition-colors"
                   >
-                    <div className="min-w-0 space-y-1.5">
+                    <Link
+                      href={`/incidents/${inc.id}`}
+                      className="flex-1 min-w-0 space-y-1.5"
+                    >
                       <div className="flex flex-wrap items-center gap-2">
                         {inc.status === "completed" ? (
                           <CheckCircle2 className="h-4 w-4 text-[#d95338] shrink-0" />
                         ) : (
                           <Clock className="h-4 w-4 text-[#245e8f] animate-pulse shrink-0" />
                         )}
-                        <Link
-                          href={`/incidents/${inc.id}`}
-                          className="text-sm font-medium text-[#181715] hover:text-[#d95338] transition-colors truncate"
-                        >
+                        <span className="text-sm font-medium text-[#181715] group-hover:text-[#d95338] transition-colors truncate">
                           {inc.summary ||
                             `${inc.repository_full_name ?? "Workflow"} #${inc.run_number ?? ""} failure`}
-                        </Link>
+                        </span>
                         {inc.category && (
                           <Badge
                             tone={
@@ -235,7 +236,7 @@ export default function IncidentsPage() {
                           </span>
                         ) : null}
                       </div>
-                    </div>
+                    </Link>
 
                     <div className="flex items-center gap-2 shrink-0">
                       <span
@@ -255,6 +256,13 @@ export default function IncidentsPage() {
                           <ExternalLink className="h-3.5 w-3.5" />
                         </a>
                       )}
+                      <Link
+                        href={`/incidents/${inc.id}`}
+                        aria-label="View report"
+                        className="text-[#bdb6a8] group-hover:text-[#181715] group-hover:translate-x-0.5 transition-all"
+                      >
+                        <ChevronRight className="h-4 w-4" />
+                      </Link>
                     </div>
                   </div>
                 );
