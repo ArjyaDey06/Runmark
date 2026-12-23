@@ -137,9 +137,9 @@ export function LandingPage() {
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
             <img
-              src="/runmark%20logo.png"
+              src="/runmark%20logo.svg"
               alt="Runmark"
-              className="h-7 w-7 rounded-md object-cover"
+              className="h-7 w-7 rounded-md object-contain"
             />
             <span className="text-sm font-semibold tracking-tight">runmark</span>
           </Link>
@@ -268,23 +268,19 @@ export function LandingPage() {
               </div>
 
               {/* Mini Stack Bar */}
-              <div className="pt-4 flex flex-wrap items-center gap-2.5">
+              <div className="pt-4 flex flex-wrap items-center gap-5">
                 {HERO_LOGOS.map((item) => (
-                  <span
+                  <img
                     key={item.name}
+                    src={item.src}
+                    alt={item.name}
                     title={item.name}
-                    className={`group inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${borderCol} ${cardBg}`}
-                  >
-                    <img
-                      src={item.src}
-                      alt={item.name}
-                      className={`h-4 w-4 object-contain transition-all ${
-                        isDark
-                          ? "brightness-0 invert opacity-75 group-hover:opacity-100"
-                          : "grayscale opacity-75 group-hover:grayscale-0 group-hover:opacity-100"
-                      }`}
-                    />
-                  </span>
+                    className={`h-5 w-5 object-contain transition-all hover:scale-110 ${
+                      isDark
+                        ? "brightness-0 invert opacity-75 hover:opacity-100"
+                        : "grayscale opacity-75 hover:grayscale-0 hover:opacity-100"
+                    }`}
+                  />
                 ))}
               </div>
             </div>
@@ -583,26 +579,24 @@ export function LandingPage() {
             </p>
           </div>
 
-          <div className="lg:col-span-8 grid grid-cols-4 sm:grid-cols-8 gap-2.5">
+          <div className="lg:col-span-8 grid grid-cols-4 sm:grid-cols-8 gap-3">
             {INTEGRATIONS.map((item) => (
               <div
                 key={item.name}
-                className={`group flex flex-col items-center justify-center gap-2 rounded-xl border p-3 text-center transition-all hover:-translate-y-0.5 ${borderCol} ${cardBg}`}
+                className="group flex flex-col items-center justify-center gap-2.5 py-2 text-center transition-all hover:-translate-y-0.5"
               >
-                <span
-                  className={`flex h-9 w-9 items-center justify-center rounded-lg ${subBg}`}
-                >
-                  <img
-                    src={item.src}
-                    alt={item.name}
-                    className={`h-5 w-5 object-contain transition-all group-hover:scale-110 ${
-                      isDark
-                        ? "brightness-0 invert opacity-75 group-hover:opacity-100"
-                        : "grayscale opacity-75 group-hover:grayscale-0 group-hover:opacity-100"
-                    }`}
-                  />
+                <img
+                  src={item.src}
+                  alt={item.name}
+                  className={`h-8 w-8 object-contain transition-all group-hover:scale-110 ${
+                    isDark
+                      ? "brightness-0 invert opacity-75 group-hover:opacity-100"
+                      : "grayscale opacity-75 group-hover:grayscale-0 group-hover:opacity-100"
+                  }`}
+                />
+                <span className={`text-[11px] font-medium ${mutedText} group-hover:text-current`}>
+                  {item.name}
                 </span>
-                <span className="text-[11px] font-medium">{item.name}</span>
               </div>
             ))}
           </div>
@@ -642,9 +636,9 @@ export function LandingPage() {
                 <div className="flex items-center justify-between gap-3 pb-4 border-b border-inherit">
                   <div className="flex items-center gap-2">
                     <img
-                      src="/runmark%20logo.png"
+                      src="/runmark%20logo.svg"
                       alt="Runmark"
-                      className="h-5 w-5 rounded object-cover"
+                      className="h-5 w-5 rounded object-contain"
                     />
                     <span className="text-xs font-semibold">Acme Engineering</span>
                   </div>
@@ -837,9 +831,9 @@ export function LandingPage() {
         <div className={`mx-auto max-w-6xl px-4 sm:px-6 py-5 flex flex-col items-center justify-between gap-4 text-xs sm:flex-row ${mutedText}`}>
           <div className="flex items-center gap-2.5">
             <img
-              src="/runmark%20logo.png"
+              src="/runmark%20logo.svg"
               alt="Runmark"
-              className="h-5 w-5 rounded object-cover"
+              className="h-5 w-5 rounded object-contain"
             />
             <span className={`font-semibold ${isDark ? "text-[#f4f0e8]" : "text-[#181715]"}`}>
               runmark

@@ -15,7 +15,6 @@ import {
   Plus,
   Rocket,
   Settings,
-  Terminal,
   Ticket,
   X,
   Zap,
@@ -181,9 +180,11 @@ export default function DashboardLayout({
   const sidebarContent = (
     <>
       <div className="h-12 px-4 flex items-center gap-2 border-b border-[#e6e1d7]">
-        <span className="flex h-6 w-6 items-center justify-center rounded bg-[#181715] text-[#faf8f5]">
-          <Terminal className="h-3.5 w-3.5" />
-        </span>
+        <img
+          src="/runmark%20logo.svg"
+          alt="Runmark"
+          className="h-6 w-6 rounded object-contain"
+        />
         <span className="font-semibold tracking-tight text-sm text-[#181715]">
           runmark
         </span>

@@ -17,8 +17,8 @@ export const metadata: Metadata = {
   description:
     "Monitor GitHub Actions workflows, detect failures, and get evidence-backed root causes with verified log citations.",
   icons: {
-    icon: [{ url: "/runmark%20logo.png", type: "image/png" }],
-    shortcut: "/runmark%20logo.png",
+    icon: [{ url: "/runmark%20logo.svg", type: "image/svg+xml" }],
+    shortcut: "/runmark%20logo.svg",
     apple: "/runmark%20logo.png",
   },
 };
