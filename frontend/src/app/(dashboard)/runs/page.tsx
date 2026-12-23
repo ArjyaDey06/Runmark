@@ -110,8 +110,8 @@ export default function WorkflowRunsPage() {
           <h1 className="text-2xl font-semibold tracking-tight text-[#181715]">
             Workflow Runs
           </h1>
-          <p className="mt-1 text-sm text-[#6b655c]">
-            Live GitHub Actions executions detected for monitored repositories.
+          <p className="mt-0.5 text-sm text-[#6b655c]">
+            GitHub Actions runs across monitored repositories.
           </p>
         </div>
 
@@ -222,7 +222,7 @@ export default function WorkflowRunsPage() {
                   <div className="flex items-center gap-2 shrink-0">
                     {(run.completed_at || run.started_at || run.created_at) && (
                       <span
-                        className="font-mono text-[11px] text-[#8c8579] mr-1"
+                        className="font-mono text-[11px] text-[#8c8579]"
                         title={new Date(
                           run.completed_at || run.started_at || run.created_at
                         ).toLocaleString()}
@@ -232,12 +232,6 @@ export default function WorkflowRunsPage() {
                         )}
                       </span>
                     )}
-                    <Link
-                      href={`/runs/${run.id}`}
-                      className="rounded-md border border-[#ded8cc] bg-white px-3 py-1.5 text-xs font-medium text-[#181715] hover:bg-[#f4f0e8] transition-colors"
-                    >
-                      Inspect Jobs
-                    </Link>
                     {run.html_url && (
                       <a
                         href={run.html_url}

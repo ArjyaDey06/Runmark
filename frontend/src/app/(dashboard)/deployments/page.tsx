@@ -7,7 +7,6 @@ import {
   Clock,
   ExternalLink,
   GitBranch,
-  Plug,
   RefreshCw,
   Rocket,
   Search,
@@ -114,24 +113,15 @@ export default function DeploymentsPage() {
           <h1 className="text-2xl font-semibold tracking-tight text-[#181715]">
             Deployments
           </h1>
-          <p className="mt-1 text-sm text-[#6b655c]">
-            Production and preview deployments across connected Vercel and Railway services.
+          <p className="mt-0.5 text-sm text-[#6b655c]">
+            Vercel and Railway deployments.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Link
-            href="/integrations"
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#ded8cc] bg-white px-3 py-2 text-xs font-medium text-[#181715] hover:bg-[#f4f0e8]"
-          >
-            <Plug className="h-3.5 w-3.5" />
-            Integrations
-          </Link>
-          <Button variant="outline" onClick={handleSync} disabled={syncing}>
-            <RefreshCw className={`h-4 w-4 ${syncing ? "animate-spin" : ""}`} />
-            {syncing ? "Syncing..." : "Sync Deploys"}
-          </Button>
-        </div>
+        <Button variant="outline" onClick={handleSync} disabled={syncing}>
+          <RefreshCw className={`h-4 w-4 ${syncing ? "animate-spin" : ""}`} />
+          {syncing ? "Syncing..." : "Sync Deploys"}
+        </Button>
       </div>
 
       {error && (
@@ -223,17 +213,21 @@ export default function DeploymentsPage() {
                         {dep.service_name}
                       </Link>
                       <Badge tone={statusTone(dep.status)}>{dep.status}</Badge>
-                      <Badge tone="neutral">{dep.provider}</Badge>
-                      <span className="font-mono text-[10.5px] text-[#7a7367]">
-                        {dep.environment}
+                      <span className="font-mono text-[11px] text-[#7a7367]">
+                        {dep.provider} · {dep.environment}
                       </span>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2.5 text-xs text-[#6b655c]">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#6b655c]">
                       {dep.branch && (
                         <span className="inline-flex items-center gap-1 rounded bg-[#f4f0e8] px-1.5 py-0.5 font-mono text-[10.5px] text-[#5e5950]">
                           <GitBranch className="h-3 w-3 text-[#7a7367]" />
                           {dep.branch}
+                        </span>
+                      )}
+                      {dep.commit_sha && (
+                        <span className="font-mono text-[10.5px] text-[#8c8579]">
+                          {dep.commit_sha.slice(0, 7)}
                         </span>
                       )}
                       {dep.commit_message && (
@@ -246,16 +240,10 @@ export default function DeploymentsPage() {
 
                   <div className="flex items-center gap-2 shrink-0">
                     {(dep.completed_at || dep.started_at || dep.created_at) && (
-                      <span className="font-mono text-[11px] text-[#8c8579] mr-1">
+                      <span className="font-mono text-[11px] text-[#8c8579]">
                         {formatTimeAgo(dep.completed_at || dep.started_at || dep.created_at)}
                       </span>
                     )}
-                    <Link
-                      href={`/deployments/${dep.id}`}
-                      className="rounded-md border border-[#ded8cc] bg-white px-3 py-1.5 text-xs font-medium text-[#181715] hover:bg-[#f4f0e8] transition-colors"
-                    >
-                      Inspect
-                    </Link>
                     {(dep.inspector_url || dep.deploy_url) && (
                       <a
                         href={dep.inspector_url || dep.deploy_url || "#"}

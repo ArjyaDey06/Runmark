@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight,
   CheckCircle2,
   Clock,
   FolderGit2,
@@ -15,6 +14,7 @@ import { AnalyticsCharts } from "@/components/analytics-charts";
 import { LandingPage } from "@/components/landing-page";
 import {
   api,
+  type DeploymentOut,
   type RepositoryOut,
   type WorkflowRunSummaryOut,
   type WorkspaceStatsOut,
@@ -39,6 +39,7 @@ export default function HomeOrOverviewPage() {
   const { isAuthenticated, demoRevision, activeWorkspace, getToken } = useAuth();
   const [repos, setRepos] = useState<RepositoryOut[]>([]);
   const [runs, setRuns] = useState<WorkflowRunSummaryOut[]>([]);
+  const [deployments, setDeployments] = useState<DeploymentOut[]>([]);
   const [stats, setStats] = useState<WorkspaceStatsOut | null>(null);
   const [loadingData, setLoadingData] = useState(false);
 
@@ -50,14 +51,16 @@ export default function HomeOrOverviewPage() {
       try {
         const token = await getToken();
         if (!token) return;
-        const [repoList, runList, statsData] = await Promise.all([
+        const [repoList, runList, depList, statsData] = await Promise.all([
           api.listRepositories(token, activeWorkspace.id),
           api.listRuns(token, activeWorkspace.id),
+          api.listDeployments(token, activeWorkspace.id).catch(() => []),
           api.getWorkspaceStats(token, activeWorkspace.id, 14),
         ]);
         if (!cancelled) {
           setRepos(repoList);
           setRuns(runList);
+          setDeployments(depList);
           setStats(statsData);
         }
       } catch {
@@ -86,25 +89,15 @@ export default function HomeOrOverviewPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#181715]">
-            Overview
-          </h1>
-          <p className="mt-0.5 text-sm text-[#6b655c]">
-            {failedRuns.length > 0
-              ? `${failedRuns.length} failed workflow${failedRuns.length > 1 ? "s" : ""} recorded in ${activeWorkspace?.name}.`
-              : `Monitoring ${monitoredRepos.length} repositories in ${activeWorkspace?.name}.`}
-          </p>
-        </div>
-
-        <Link
-          href="/runs"
-          className="inline-flex items-center gap-1.5 rounded-md border border-[#ded8cc] bg-white px-3.5 py-2 text-xs font-medium text-[#181715] hover:bg-[#f4f0e8] transition-colors"
-        >
-          Workflow Runs
-          <ArrowRight className="h-3.5 w-3.5" />
-        </Link>
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight text-[#181715]">
+          Overview
+        </h1>
+        <p className="mt-0.5 text-sm text-[#6b655c]">
+          {failedRuns.length > 0
+            ? `${failedRuns.length} failed workflow${failedRuns.length > 1 ? "s" : ""} in ${activeWorkspace?.name}.`
+            : `${monitoredRepos.length} monitored repositories in ${activeWorkspace?.name}.`}
+        </p>
       </div>
 
       {/* Hairline KPI Strip */}
@@ -256,83 +249,170 @@ export default function HomeOrOverviewPage() {
         )}
       </div>
 
-      {/* Latest Runs Table */}
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between border-b border-[#efeae1]">
-          <span className="font-mono text-[11px] uppercase tracking-wider text-[#7a7367]">
-            Latest Workflow Runs
-          </span>
-          <Link
-            href="/runs"
-            className="font-mono text-[11px] text-[#6b655c] hover:text-[#181715]"
-          >
-            view all →
-          </Link>
-        </CardHeader>
-        <CardContent className="p-0">
-          {runs.length === 0 ? (
-            <p className="p-6 text-xs text-[#7a7367]">
-              No workflow runs recorded yet.
-            </p>
-          ) : (
-            <div className="divide-y divide-[#efeae1]">
-              {runs.slice(0, 6).map((run) => (
-                <Link
-                  key={run.id}
-                  href={`/runs/${run.id}`}
-                  className="px-5 py-3 flex items-center justify-between gap-4 hover:bg-[#faf8f5] transition-colors"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    {run.status !== "completed" ? (
-                      <Clock className="h-4 w-4 text-[#245e8f] shrink-0" />
-                    ) : run.conclusion === "success" ? (
-                      <CheckCircle2 className="h-4 w-4 text-[#286646] shrink-0" />
-                    ) : (
-                      <XCircle className="h-4 w-4 text-[#d95338] shrink-0" />
-                    )}
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-[#181715] truncate">
-                        {run.repository_full_name}{" "}
-                        <span className="text-[#7a7367] font-normal">
-                          · {run.workflow_name} #{run.run_number}
-                        </span>
-                      </p>
-                      {run.commit_message && (
-                        <p className="text-xs text-[#7a7367] truncate">
-                          {run.commit_message}
+      {/* Latest Runs & Deployments */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between border-b border-[#efeae1]">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-[#7a7367]">
+              Latest Workflow Runs
+            </span>
+            <Link
+              href="/runs"
+              className="font-mono text-[11px] text-[#6b655c] hover:text-[#181715]"
+            >
+              view all →
+            </Link>
+          </CardHeader>
+          <CardContent className="p-0">
+            {runs.length === 0 ? (
+              <p className="p-6 text-xs text-[#7a7367]">
+                No workflow runs recorded yet.
+              </p>
+            ) : (
+              <div className="divide-y divide-[#efeae1]">
+                {runs.slice(0, 5).map((run) => (
+                  <Link
+                    key={run.id}
+                    href={`/runs/${run.id}`}
+                    className="px-5 py-3 flex items-center justify-between gap-3 hover:bg-[#faf8f5] transition-colors"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      {run.status !== "completed" ? (
+                        <Clock className="h-4 w-4 text-[#245e8f] shrink-0" />
+                      ) : run.conclusion === "success" ? (
+                        <CheckCircle2 className="h-4 w-4 text-[#286646] shrink-0" />
+                      ) : (
+                        <XCircle className="h-4 w-4 text-[#d95338] shrink-0" />
+                      )}
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-[#181715] truncate">
+                          {run.repository_full_name}{" "}
+                          <span className="text-[#7a7367] font-normal">
+                            · {run.workflow_name} #{run.run_number}
+                          </span>
                         </p>
-                      )}
+                        {run.commit_message && (
+                          <p className="text-xs text-[#7a7367] truncate">
+                            {run.commit_message}
+                          </p>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-2.5 shrink-0">
-                    <span
-                      className="font-mono text-[11px] text-[#8c8579]"
-                      title={new Date(
-                        run.completed_at || run.started_at || run.created_at
-                      ).toLocaleString()}
-                    >
-                      {formatTimeAgo(
-                        run.completed_at || run.started_at || run.created_at
-                      )}
-                    </span>
-                    <Badge
-                      tone={
-                        run.conclusion === "success"
-                          ? "emerald"
-                          : run.conclusion === "failure"
-                            ? "rose"
-                            : "sky"
-                      }
-                    >
-                      {run.conclusion || run.status}
-                    </Badge>
-                  </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span
+                        className="font-mono text-[11px] text-[#8c8579]"
+                        title={new Date(
+                          run.completed_at || run.started_at || run.created_at
+                        ).toLocaleString()}
+                      >
+                        {formatTimeAgo(
+                          run.completed_at || run.started_at || run.created_at
+                        )}
+                      </span>
+                      <Badge
+                        tone={
+                          run.conclusion === "success"
+                            ? "emerald"
+                            : run.conclusion === "failure"
+                              ? "rose"
+                              : "sky"
+                        }
+                      >
+                        {run.conclusion || run.status}
+                      </Badge>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between border-b border-[#efeae1]">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-[#7a7367]">
+              Latest Deployments
+            </span>
+            <Link
+              href="/deployments"
+              className="font-mono text-[11px] text-[#6b655c] hover:text-[#181715]"
+            >
+              view all →
+            </Link>
+          </CardHeader>
+          <CardContent className="p-0">
+            {deployments.length === 0 ? (
+              <div className="p-6 flex items-center justify-between gap-3">
+                <p className="text-xs text-[#7a7367]">
+                  No deployments synced yet.
+                </p>
+                <Link
+                  href="/integrations"
+                  className="font-mono text-[11px] text-[#181715] underline underline-offset-4 hover:text-[#d95338]"
+                >
+                  Connect Vercel / Railway →
                 </Link>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+              </div>
+            ) : (
+              <div className="divide-y divide-[#efeae1]">
+                {deployments.slice(0, 5).map((dep) => (
+                  <Link
+                    key={dep.id}
+                    href={`/deployments/${dep.id}`}
+                    className="px-5 py-3 flex items-center justify-between gap-3 hover:bg-[#faf8f5] transition-colors"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      {dep.status === "ready" ? (
+                        <CheckCircle2 className="h-4 w-4 text-[#286646] shrink-0" />
+                      ) : dep.status === "failed" ? (
+                        <XCircle className="h-4 w-4 text-[#d95338] shrink-0" />
+                      ) : (
+                        <Clock className="h-4 w-4 text-[#245e8f] shrink-0" />
+                      )}
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-[#181715] truncate">
+                          {dep.service_name}{" "}
+                          <span className="font-mono text-[11px] font-normal text-[#7a7367]">
+                            · {dep.provider}
+                          </span>
+                        </p>
+                        {dep.commit_message && (
+                          <p className="text-xs text-[#7a7367] truncate">
+                            {dep.commit_message}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span
+                        className="font-mono text-[11px] text-[#8c8579]"
+                        title={new Date(
+                          dep.completed_at || dep.started_at || dep.created_at
+                        ).toLocaleString()}
+                      >
+                        {formatTimeAgo(
+                          dep.completed_at || dep.started_at || dep.created_at
+                        )}
+                      </span>
+                      <Badge
+                        tone={
+                          dep.status === "ready"
+                            ? "emerald"
+                            : dep.status === "failed"
+                              ? "rose"
+                              : "sky"
+                        }
+                      >
+                        {dep.status}
+                      </Badge>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

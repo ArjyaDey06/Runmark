@@ -20,10 +20,42 @@ function categoryColor(category: string): string {
   return "#d95338";
 }
 
+interface CustomTooltipProps {
+  active?: boolean;
+  payload?: Array<{
+    name?: string;
+    value?: number;
+    color?: string;
+  }>;
+  label?: string;
+}
+
+function ActivityTooltip({ active, payload, label }: CustomTooltipProps) {
+  if (!active || !payload || payload.length === 0) return null;
+  const passed = payload.find((p) => p.name === "Passed")?.value ?? 0;
+  const failed = payload.find((p) => p.name === "Failed")?.value ?? 0;
+
+  return (
+    <div className="rounded-lg border border-[#ded8cc] bg-white px-3 py-2 shadow-md font-mono text-[11px] space-y-1">
+      <p className="text-[#7a7367]">{label}</p>
+      <div className="flex items-center gap-3">
+        <span className="inline-flex items-center gap-1.5 text-[#286646]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#4e8567]" />
+          {passed} passed
+        </span>
+        <span className="inline-flex items-center gap-1.5 text-[#b93822]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#d95338]" />
+          {failed} failed
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export function AnalyticsCharts({ stats }: { stats: WorkspaceStatsOut }) {
   const chartData = stats.daily_runs.map((d) => ({
     ...d,
-    label: d.date.slice(5), // MM-DD
+    label: d.date.slice(5),
   }));
 
   return (
@@ -71,15 +103,7 @@ export function AnalyticsCharts({ stats }: { stats: WorkspaceStatsOut }) {
                 />
                 <Tooltip
                   cursor={{ fill: "#f4f0e8", opacity: 0.7 }}
-                  contentStyle={{
-                    backgroundColor: "#ffffff",
-                    borderColor: "#ded8cc",
-                    borderRadius: "8px",
-                    fontSize: "11px",
-                    fontFamily: "var(--font-mono)",
-                    color: "#181715",
-                    boxShadow: "0 10px 25px -10px rgba(24,23,21,0.18)",
-                  }}
+                  content={<ActivityTooltip />}
                 />
                 <Bar
                   dataKey="passed"

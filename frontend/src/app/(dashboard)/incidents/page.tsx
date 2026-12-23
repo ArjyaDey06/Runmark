@@ -86,8 +86,8 @@ export default function IncidentsPage() {
           <h1 className="text-2xl font-semibold tracking-tight text-[#181715]">
             Incidents
           </h1>
-          <p className="mt-1 text-sm text-[#6b655c]">
-            Evidence-backed AI root-cause investigations for failed workflows.
+          <p className="mt-0.5 text-sm text-[#6b655c]">
+            Root-cause reports backed by verified log citations.
           </p>
         </div>
 
@@ -239,17 +239,11 @@ export default function IncidentsPage() {
 
                     <div className="flex items-center gap-2 shrink-0">
                       <span
-                        className="font-mono text-[11px] text-[#8c8579] mr-1"
+                        className="font-mono text-[11px] text-[#8c8579]"
                         title={new Date(inc.created_at).toLocaleString()}
                       >
                         {formatTimeAgo(inc.created_at)}
                       </span>
-                      <Link
-                        href={`/incidents/${inc.id}`}
-                        className="rounded-md border border-[#ded8cc] bg-white px-3 py-1.5 text-xs font-medium text-[#181715] hover:bg-[#f4f0e8]"
-                      >
-                        View Report
-                      </Link>
                       {inc.html_url && (
                         <a
                           href={inc.html_url}
