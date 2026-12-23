@@ -86,6 +86,7 @@ export interface EllipticalOrbitProps {
   duration?: number;
   speed?: number;
   reverse?: boolean;
+  startOffset?: number;
   path?: boolean;
   pathClassName?: string;
   className?: string;
@@ -100,6 +101,7 @@ export function EllipticalOrbit({
   duration = 24,
   speed = 1,
   reverse = false,
+  startOffset = 0,
   path = true,
   pathClassName,
   className,
@@ -133,23 +135,26 @@ export function EllipticalOrbit({
           />
         </svg>
       )}
-      {React.Children.map(children, (child, index) => (
-        <div
-          key={index}
-          style={
-            {
-              offsetPath: `path("${pathD}")`,
-              offsetRotate: "0deg",
-              "--orbit-duration": `${calculatedDuration}s`,
-              animationDelay: `${-(calculatedDuration / count) * index}s`,
-              animationDirection: reverse ? "reverse" : "normal",
-            } as React.CSSProperties
-          }
-          className="animate-orbit-ellipse pointer-events-auto absolute top-0 left-0 flex items-center justify-center"
-        >
-          <div style={{ transform: `rotate(${-tilt}deg)` }}>{child}</div>
-        </div>
-      ))}
+      {React.Children.map(children, (child, index) => {
+        const phase = ((startOffset / 100) + index / count) * calculatedDuration;
+        return (
+          <div
+            key={index}
+            style={
+              {
+                offsetPath: `path("${pathD}")`,
+                offsetRotate: "0deg",
+                "--orbit-duration": `${calculatedDuration}s`,
+                animationDelay: `${-phase}s`,
+                animationDirection: reverse ? "reverse" : "normal",
+              } as React.CSSProperties
+            }
+            className="animate-orbit-ellipse pointer-events-auto absolute top-0 left-0 flex items-center justify-center"
+          >
+            <div style={{ transform: `rotate(${-tilt}deg)` }}>{child}</div>
+          </div>
+        );
+      })}
     </div>
   );
 }

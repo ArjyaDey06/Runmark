@@ -39,19 +39,40 @@ const INTEGRATIONS = [
   { name: "Email", src: "/google-gmail.svg" },
 ];
 
-const ORBIT_A = [
-  { name: "GitHub", src: "/github-icon.svg" },
-  { name: "Vercel", src: "/vercel-icon.svg" },
-  { name: "Railway", src: "/railway-icon.svg" },
-  { name: "Groq", src: "/groq.svg" },
-  { name: "Ollama", src: "/ollama-icon.svg" },
-];
-
-const ORBIT_B = [
-  { name: "GitHub Actions", src: "/github-actions.svg" },
-  { name: "Slack", src: "/slack-icon.svg" },
-  { name: "Discord", src: "/discord-icon.svg" },
-  { name: "Gmail", src: "/google-gmail.svg" },
+const ORBIT_GROUPS = [
+  {
+    tilt: -50,
+    duration: 24,
+    reverse: false,
+    coral: false,
+    items: [
+      { name: "GitHub", src: "/github-icon.svg" },
+      { name: "Vercel", src: "/vercel-icon.svg" },
+      { name: "Railway", src: "/railway-icon.svg" },
+    ],
+  },
+  {
+    tilt: 10,
+    duration: 28,
+    reverse: true,
+    coral: true,
+    items: [
+      { name: "Groq", src: "/groq.svg" },
+      { name: "Ollama", src: "/ollama-icon.svg" },
+      { name: "GitHub Actions", src: "/github-actions.svg" },
+    ],
+  },
+  {
+    tilt: 70,
+    duration: 22,
+    reverse: false,
+    coral: false,
+    items: [
+      { name: "Slack", src: "/slack-icon.svg" },
+      { name: "Discord", src: "/discord-icon.svg" },
+      { name: "Gmail", src: "/google-gmail.svg" },
+    ],
+  },
 ];
 
 const MINI_BARS = [38, 62, 45, 78, 54, 90, 42, 68, 84, 52, 95, 72];
@@ -275,62 +296,42 @@ export function LandingPage() {
                   />
                 </div>
 
-                {/* Criss-Crossing Elliptical Orbit A */}
-                <EllipticalOrbit
-                  size={360}
-                  rx={164}
-                  ry={86}
-                  tilt={-42}
-                  duration={26}
-                  pathClassName={
-                    isDark
-                      ? "stroke-white/15 stroke-[1.25]"
-                      : "stroke-[#181715]/15 stroke-[1.25]"
-                  }
-                >
-                  {ORBIT_A.map((item) => (
-                    <img
-                      key={item.name}
-                      src={item.src}
-                      alt={item.name}
-                      title={item.name}
-                      className={`h-7 w-7 object-contain transition-transform duration-300 hover:scale-115 ${
-                        isDark
-                          ? "brightness-0 invert opacity-85 hover:opacity-100 drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]"
-                          : "grayscale opacity-85 hover:grayscale-0 hover:opacity-100 drop-shadow-[0_2px_8px_rgba(24,23,21,0.12)]"
-                      }`}
-                    />
-                  ))}
-                </EllipticalOrbit>
-
-                {/* Criss-Crossing Elliptical Orbit B */}
-                <EllipticalOrbit
-                  size={360}
-                  rx={164}
-                  ry={86}
-                  tilt={42}
-                  duration={22}
-                  reverse
-                  pathClassName={
-                    isDark
-                      ? "stroke-[#d95338]/30 stroke-[1.25]"
-                      : "stroke-[#d95338]/35 stroke-[1.25]"
-                  }
-                >
-                  {ORBIT_B.map((item) => (
-                    <img
-                      key={item.name}
-                      src={item.src}
-                      alt={item.name}
-                      title={item.name}
-                      className={`h-7 w-7 object-contain transition-transform duration-300 hover:scale-115 ${
-                        isDark
-                          ? "brightness-0 invert opacity-85 hover:opacity-100 drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]"
-                          : "grayscale opacity-85 hover:grayscale-0 hover:opacity-100 drop-shadow-[0_2px_8px_rgba(24,23,21,0.12)]"
-                      }`}
-                    />
-                  ))}
-                </EllipticalOrbit>
+                {/* 3 Clean Atom-Style Elliptical Orbits (3 tools per orbit) */}
+                {ORBIT_GROUPS.map((group, idx) => (
+                  <EllipticalOrbit
+                    key={group.tilt}
+                    size={360}
+                    rx={164}
+                    ry={82}
+                    tilt={group.tilt}
+                    duration={group.duration}
+                    reverse={group.reverse}
+                    startOffset={idx * 18}
+                    pathClassName={
+                      group.coral
+                        ? isDark
+                          ? "stroke-[#d95338]/30 stroke-[1.25]"
+                          : "stroke-[#d95338]/35 stroke-[1.25]"
+                        : isDark
+                          ? "stroke-white/15 stroke-[1.25]"
+                          : "stroke-[#181715]/15 stroke-[1.25]"
+                    }
+                  >
+                    {group.items.map((item) => (
+                      <img
+                        key={item.name}
+                        src={item.src}
+                        alt={item.name}
+                        title={item.name}
+                        className={`h-7 w-7 object-contain transition-transform duration-300 hover:scale-125 ${
+                          isDark
+                            ? "brightness-0 invert opacity-85 hover:opacity-100 drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]"
+                            : "grayscale opacity-85 hover:grayscale-0 hover:opacity-100 drop-shadow-[0_2px_8px_rgba(24,23,21,0.12)]"
+                        }`}
+                      />
+                    ))}
+                  </EllipticalOrbit>
+                ))}
               </div>
             </div>
           </div>
