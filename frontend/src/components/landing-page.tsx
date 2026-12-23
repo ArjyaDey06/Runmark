@@ -833,17 +833,32 @@ export function LandingPage() {
               </p>
               <ul className={`space-y-2 text-xs ${mutedText}`}>
                 <li>
-                  <a href="#why" className="hover:text-current transition-colors">
+                  <a
+                    href="#why"
+                    className={`underline-offset-4 hover:underline decoration-[#d95338]/70 transition-colors ${
+                      isDark ? "hover:text-[#f4f0e8]" : "hover:text-[#181715]"
+                    }`}
+                  >
                     Why Runmark
                   </a>
                 </li>
                 <li>
-                  <a href="#integrations" className="hover:text-current transition-colors">
+                  <a
+                    href="#integrations"
+                    className={`underline-offset-4 hover:underline decoration-[#d95338]/70 transition-colors ${
+                      isDark ? "hover:text-[#f4f0e8]" : "hover:text-[#181715]"
+                    }`}
+                  >
                     Integrations
                   </a>
                 </li>
                 <li>
-                  <a href="#how" className="hover:text-current transition-colors">
+                  <a
+                    href="#how"
+                    className={`underline-offset-4 hover:underline decoration-[#d95338]/70 transition-colors ${
+                      isDark ? "hover:text-[#f4f0e8]" : "hover:text-[#181715]"
+                    }`}
+                  >
                     How it works
                   </a>
                 </li>
@@ -851,7 +866,9 @@ export function LandingPage() {
                   <button
                     type="button"
                     onClick={enterDemo}
-                    className="hover:text-current transition-colors"
+                    className={`underline-offset-4 hover:underline decoration-[#d95338]/70 transition-colors cursor-pointer ${
+                      isDark ? "hover:text-[#f4f0e8]" : "hover:text-[#181715]"
+                    }`}
                   >
                     Live Demo
                   </button>
@@ -866,29 +883,49 @@ export function LandingPage() {
               </p>
               <ul className={`space-y-2 text-xs ${mutedText}`}>
                 <li>
-                  <Link href="/login" className="hover:text-current transition-colors">
+                  <Link
+                    href="/login"
+                    className={`underline-offset-4 hover:underline decoration-[#d95338]/70 transition-colors ${
+                      isDark ? "hover:text-[#f4f0e8]" : "hover:text-[#181715]"
+                    }`}
+                  >
                     Sign in
                   </Link>
                 </li>
                 <li>
-                  <Link href="/runs" className="hover:text-current transition-colors">
+                  <Link
+                    href="/runs"
+                    className={`underline-offset-4 hover:underline decoration-[#d95338]/70 transition-colors ${
+                      isDark ? "hover:text-[#f4f0e8]" : "hover:text-[#181715]"
+                    }`}
+                  >
                     Workflow Runs
                   </Link>
                 </li>
                 <li>
-                  <Link href="/deployments" className="hover:text-current transition-colors">
+                  <Link
+                    href="/deployments"
+                    className={`underline-offset-4 hover:underline decoration-[#d95338]/70 transition-colors ${
+                      isDark ? "hover:text-[#f4f0e8]" : "hover:text-[#181715]"
+                    }`}
+                  >
                     Deployments
                   </Link>
                 </li>
                 <li>
-                  <Link href="/incidents" className="hover:text-current transition-colors">
+                  <Link
+                    href="/incidents"
+                    className={`underline-offset-4 hover:underline decoration-[#d95338]/70 transition-colors ${
+                      isDark ? "hover:text-[#f4f0e8]" : "hover:text-[#181715]"
+                    }`}
+                  >
                     Incidents
                   </Link>
                 </li>
               </ul>
             </div>
 
-            {/* Resources */}
+            {/* Project */}
             <div className="md:col-span-3 md:pl-6 space-y-3">
               <p className={`font-mono text-[10px] uppercase tracking-widest ${subtleText}`}>
                 Project
@@ -899,30 +936,45 @@ export function LandingPage() {
                     href={REPO_URL}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 hover:text-current transition-colors"
+                    className={`inline-flex items-center gap-1 underline-offset-4 hover:underline decoration-[#d95338]/70 transition-colors ${
+                      isDark ? "hover:text-[#f4f0e8]" : "hover:text-[#181715]"
+                    }`}
                   >
                     GitHub Repository <ArrowUpRight className="h-3 w-3" />
                   </a>
+                </li>
+                <li>
+                  <span
+                    className={`inline-flex items-center gap-1 underline-offset-4 hover:underline decoration-[#d95338]/70 transition-colors cursor-default ${
+                      isDark ? "hover:text-[#f4f0e8]" : "hover:text-[#181715]"
+                    }`}
+                  >
+                    Documentation
+                  </span>
                 </li>
                 <li>
                   <a
                     href="https://runmark-production.up.railway.app/health"
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 hover:text-current transition-colors"
+                    className={`inline-flex items-center gap-1.5 underline-offset-4 hover:underline decoration-[#d95338]/70 transition-colors ${
+                      isDark ? "hover:text-[#f4f0e8]" : "hover:text-[#181715]"
+                    }`}
                   >
-                    API Status
+                    API Health
                     <span className="h-1.5 w-1.5 rounded-full bg-[#4e8567]" />
                   </a>
                 </li>
                 <li>
                   <a
-                    href="https://github.com/ArjyaDey06"
+                    href={`${REPO_URL}/issues`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 hover:text-current transition-colors"
+                    className={`inline-flex items-center gap-1 underline-offset-4 hover:underline decoration-[#d95338]/70 transition-colors ${
+                      isDark ? "hover:text-[#f4f0e8]" : "hover:text-[#181715]"
+                    }`}
                   >
-                    Arjya Dey <ArrowUpRight className="h-3 w-3" />
+                    Report an Issue <ArrowUpRight className="h-3 w-3" />
                   </a>
                 </li>
               </ul>
@@ -930,14 +982,14 @@ export function LandingPage() {
           </div>
 
           {/* Bottom Bar */}
-          <div className={`mt-10 pt-6 border-t flex flex-col sm:flex-row items-center justify-between gap-4 text-xs ${borderCol} ${mutedText}`}>
+          <div className={`mt-10 pt-6 border-t flex flex-col sm:flex-row items-center justify-between gap-4 text-sm ${borderCol} ${mutedText}`}>
             <span>
               © {new Date().getFullYear()} Runmark. Built by{" "}
               <a
                 href="https://github.com/ArjyaDey06"
                 target="_blank"
                 rel="noreferrer"
-                className={`font-serif-display text-sm italic underline decoration-[#d95338] underline-offset-4 hover:text-[#d95338] ${
+                className={`font-serif-display text-lg italic underline decoration-[#d95338]/85 decoration-[1.5px] underline-offset-4 transition-colors hover:text-[#d95338] ${
                   isDark ? "text-[#f4f0e8]" : "text-[#181715]"
                 }`}
               >
@@ -947,7 +999,7 @@ export function LandingPage() {
             </span>
 
             <div className="flex items-center gap-4">
-              <span className={`font-mono text-[10px] ${subtleText}`}>v0.2.0</span>
+              <span className={`font-mono text-xs ${subtleText}`}>v0.2.0</span>
               <button
                 type="button"
                 onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
