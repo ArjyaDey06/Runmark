@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   ArrowDown,
   ArrowRight,
+  ArrowUp,
   ArrowUpRight,
   CheckCircle2,
   FolderGit2,
@@ -801,25 +802,144 @@ export function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className={`mt-auto border-t ${borderCol}`}>
-        <div className={`mx-auto max-w-6xl px-4 sm:px-6 py-5 flex flex-col items-center justify-between gap-4 text-xs sm:flex-row ${mutedText}`}>
-          <div className="flex items-center gap-2.5">
-            <img
-              src="/runmark%20logo.svg"
-              alt="Runmark"
-              className="h-5 w-5 rounded object-contain"
-            />
-            <span className={`font-semibold ${isDark ? "text-[#f4f0e8]" : "text-[#181715]"}`}>
-              runmark
-            </span>
-            <span className={`font-mono text-[10px] ${subtleText}`}>v0.2.0</span>
+      <footer className={`mt-auto border-t ${borderCol} ${cardBg}`}>
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12">
+          <div className={`grid grid-cols-1 gap-8 md:grid-cols-12 md:divide-x ${isDark ? "md:divide-white/10" : "md:divide-[#e6e1d7]"}`}>
+            {/* Brand Column */}
+            <div className="md:col-span-5 md:pr-8 space-y-3">
+              <div className="flex items-center gap-2.5">
+                <img
+                  src="/runmark%20logo.svg"
+                  alt="Runmark"
+                  className="h-6 w-6 rounded object-contain"
+                />
+                <span
+                  className={`font-serif-display italic text-2xl tracking-tight leading-none ${
+                    isDark ? "text-[#f4f0e8]" : "text-[#181715]"
+                  }`}
+                >
+                  Runmark<span className={coralText}>.</span>
+                </span>
+              </div>
+              <p className="text-base font-medium leading-snug">
+                Every red build{" "}
+                <span className={`font-serif-display font-normal italic ${coralText}`}>
+                  explains itself.
+                </span>
+              </p>
+              <p className={`max-w-xs text-xs leading-relaxed ${mutedText}`}>
+                Monitor GitHub Actions, Vercel, and Railway, and get root-cause
+                reports backed by verbatim log citations.
+              </p>
+            </div>
+
+            {/* Product */}
+            <div className="md:col-span-2 md:px-6 space-y-3">
+              <p className={`font-mono text-[10px] uppercase tracking-widest ${subtleText}`}>
+                Product
+              </p>
+              <ul className={`space-y-2 text-xs ${mutedText}`}>
+                <li>
+                  <a href="#why" className="hover:text-current transition-colors">
+                    Why Runmark
+                  </a>
+                </li>
+                <li>
+                  <a href="#integrations" className="hover:text-current transition-colors">
+                    Integrations
+                  </a>
+                </li>
+                <li>
+                  <a href="#how" className="hover:text-current transition-colors">
+                    How it works
+                  </a>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={enterDemo}
+                    className="hover:text-current transition-colors"
+                  >
+                    Live Demo
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            {/* Console */}
+            <div className="md:col-span-2 md:px-6 space-y-3">
+              <p className={`font-mono text-[10px] uppercase tracking-widest ${subtleText}`}>
+                Console
+              </p>
+              <ul className={`space-y-2 text-xs ${mutedText}`}>
+                <li>
+                  <Link href="/login" className="hover:text-current transition-colors">
+                    Sign in
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/runs" className="hover:text-current transition-colors">
+                    Workflow Runs
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/deployments" className="hover:text-current transition-colors">
+                    Deployments
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/incidents" className="hover:text-current transition-colors">
+                    Incidents
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Resources */}
+            <div className="md:col-span-3 md:pl-6 space-y-3">
+              <p className={`font-mono text-[10px] uppercase tracking-widest ${subtleText}`}>
+                Project
+              </p>
+              <ul className={`space-y-2 text-xs ${mutedText}`}>
+                <li>
+                  <a
+                    href={REPO_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 hover:text-current transition-colors"
+                  >
+                    GitHub Repository <ArrowUpRight className="h-3 w-3" />
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://runmark-production.up.railway.app/health"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 hover:text-current transition-colors"
+                  >
+                    API Status
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#4e8567]" />
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://github.com/ArjyaDey06"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 hover:text-current transition-colors"
+                  >
+                    Arjya Dey <ArrowUpRight className="h-3 w-3" />
+                  </a>
+                </li>
+              </ul>
+            </div>
           </div>
-          <div className="flex items-center gap-5">
-            <a href={REPO_URL} target="_blank" rel="noreferrer" className="hover:text-current">
-              Source
-            </a>
+
+          {/* Bottom Bar */}
+          <div className={`mt-10 pt-6 border-t flex flex-col sm:flex-row items-center justify-between gap-4 text-xs ${borderCol} ${mutedText}`}>
             <span>
-              Built by{" "}
+              © {new Date().getFullYear()} Runmark. Built by{" "}
               <a
                 href="https://github.com/ArjyaDey06"
                 target="_blank"
@@ -830,7 +950,21 @@ export function LandingPage() {
               >
                 Arjya Dey
               </a>
+              .
             </span>
+
+            <div className="flex items-center gap-4">
+              <span className={`font-mono text-[10px] ${subtleText}`}>v0.2.0</span>
+              <button
+                type="button"
+                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                aria-label="Back to top"
+                title="Back to top"
+                className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-colors ${secondaryBtn}`}
+              >
+                <ArrowUp className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
         </div>
       </footer>
