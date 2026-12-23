@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   ArrowDown,
   ArrowRight,
@@ -23,7 +22,6 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import { EllipticalOrbit } from "@/components/ui/orbiting-circles";
-import { signInWithGoogle } from "@/lib/firebase";
 
 const REPO_URL = "https://github.com/ArjyaDey06/Runmark";
 const THEME_STORAGE_KEY = "runmark_landing_theme";
@@ -77,23 +75,27 @@ const ORBIT_GROUPS = [
 
 const MINI_BARS = [38, 62, 45, 78, 54, 90, 42, 68, 84, 52, 95, 72];
 
-function GoogleIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        fill="#EA4335"
-        d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.8 9.1-9.2 0-.6-.1-1.1-.2-1.6H12z"
-      />
-    </svg>
+const HERO_LINE_1 = ["Every", "red", "build"];
+const HERO_LINE_2 = ["explains", "itself."];
+const HERO_SUBTITLE_WORDS =
+  "Monitor GitHub Actions, Vercel, and Railway. Catch failures the moment they happen, and get root-cause reports with verified log evidence.".split(
+    " "
   );
-}
 
 export function LandingPage() {
-  const router = useRouter();
   const { enterDemo } = useAuth();
   const [rangeTab, setRangeTab] = useState<"7d" | "14d" | "30d">("14d");
-  const [signingIn, setSigningIn] = useState(false);
   const [isDark, setIsDark] = useState(true);
+  const [isMobileOrbit, setIsMobileOrbit] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(max-width: 639px)");
+    const update = () => setIsMobileOrbit(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -117,18 +119,6 @@ export function LandingPage() {
       }
       return next;
     });
-  }
-
-  async function handleGoogleLogin() {
-    setSigningIn(true);
-    try {
-      await signInWithGoogle();
-      router.replace("/");
-    } catch {
-      router.push("/login");
-    } finally {
-      setSigningIn(false);
-    }
   }
 
   // Theme tokens
@@ -188,6 +178,12 @@ export function LandingPage() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <Link
+              href="/docs"
+              className={`md:hidden px-2.5 py-1.5 text-xs font-medium transition-colors ${mutedText} hover:text-current`}
+            >
+              Docs
+            </Link>
             <button
               type="button"
               onClick={toggleTheme}
@@ -236,64 +232,81 @@ export function LandingPage() {
         <div className="relative mx-auto max-w-6xl px-4 sm:px-6 pt-12 pb-14 md:pt-16 md:pb-20">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
             {/* Left Copy */}
-            <div className="lg:col-span-5 space-y-5 animate-fade-up">
-              <h1 className="text-[44px] font-semibold leading-[1.01] tracking-[-0.04em] sm:text-5xl lg:text-[58px]">
-                Every red build
-                <br />
-                <span className={`font-serif-display font-normal italic tracking-[-0.02em] ${coralText}`}>
-                  explains itself.
+            <div className="min-w-0 lg:col-span-5 space-y-5">
+              <h1 className="text-[36px] font-semibold leading-[1.05] tracking-[-0.04em] sm:text-5xl lg:text-[58px]">
+                <span className="block">
+                  {HERO_LINE_1.map((word, idx) => (
+                    <React.Fragment key={word}>
+                      <span className="inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em]">
+                        <span
+                          className="animate-word-reveal"
+                          style={{ animationDelay: `${idx * 75}ms` }}
+                        >
+                          {word}
+                        </span>
+                      </span>
+                      {idx < HERO_LINE_1.length - 1 ? " " : ""}
+                    </React.Fragment>
+                  ))}
+                </span>
+                <span
+                  className={`block font-serif-display font-normal italic tracking-[-0.02em] ${coralText}`}
+                >
+                  {HERO_LINE_2.map((word, idx) => (
+                    <React.Fragment key={word}>
+                      <span className="inline-block overflow-hidden align-bottom pb-[0.1em] -mb-[0.1em] pr-[0.06em] -mr-[0.06em]">
+                        <span
+                          className="animate-word-reveal"
+                          style={{
+                            animationDelay: `${(HERO_LINE_1.length + idx) * 75}ms`,
+                          }}
+                        >
+                          {word}
+                        </span>
+                      </span>
+                      {idx < HERO_LINE_2.length - 1 ? " " : ""}
+                    </React.Fragment>
+                  ))}
                 </span>
               </h1>
 
               <p className={`max-w-md text-[15px] leading-relaxed ${mutedText}`}>
-                Monitor GitHub Actions, Vercel, and Railway. Catch failures the
-                moment they happen, and get root-cause reports with verified log
-                evidence.
+                {HERO_SUBTITLE_WORDS.map((word, idx) => (
+                  <React.Fragment key={`${word}-${idx}`}>
+                    <span className="inline-block overflow-hidden align-bottom pb-[0.1em] -mb-[0.1em]">
+                      <span
+                        className="animate-word-reveal"
+                        style={{ animationDelay: `${360 + idx * 28}ms` }}
+                      >
+                        {word}
+                      </span>
+                    </span>
+                    {idx < HERO_SUBTITLE_WORDS.length - 1 ? " " : ""}
+                  </React.Fragment>
+                ))}
               </p>
-
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                <button
-                  type="button"
-                  onClick={enterDemo}
-                  className={`inline-flex items-center gap-2 rounded-md px-4 py-2.5 text-xs font-medium shadow-sm transition-all ${primaryBtn}`}
-                >
-                  <Play className="h-3 w-3 fill-current" />
-                  Try the live demo
-                  <ArrowRight className="h-3 w-3" />
-                </button>
-                <a
-                  href="#how"
-                  className={`inline-flex items-center gap-1.5 rounded-md border px-4 py-2.5 text-xs font-medium transition-colors ${secondaryBtn}`}
-                >
-                  Learn more
-                  <ArrowDown className="h-3 w-3" />
-                </a>
-                <button
-                  type="button"
-                  onClick={handleGoogleLogin}
-                  disabled={signingIn}
-                  className={`inline-flex items-center gap-2 rounded-md border px-3.5 py-2.5 text-xs font-medium transition-colors disabled:opacity-60 ${secondaryBtn}`}
-                >
-                  <GoogleIcon className="h-3.5 w-3.5" />
-                  {signingIn ? "Signing in..." : "Google"}
-                </button>
-              </div>
             </div>
 
             {/* Right Orbital Integration Diagram */}
-            <div className="lg:col-span-7 flex items-center justify-center animate-fade-up [animation-delay:120ms]">
-              <div className="relative flex h-[320px] w-[320px] sm:h-[360px] sm:w-[360px] items-center justify-center select-none scale-[0.88] sm:scale-100">
+            <div className="min-w-0 lg:col-span-7 flex items-center justify-center animate-fade-up [animation-delay:120ms]">
+              <div
+                style={{
+                  width: isMobileOrbit ? 288 : 360,
+                  height: isMobileOrbit ? 288 : 360,
+                }}
+                className="relative flex shrink-0 items-center justify-center select-none"
+              >
                 {/* Ambient coral glow behind center */}
                 <div
                   aria-hidden="true"
-                  className={`pointer-events-none absolute h-40 w-40 rounded-full blur-3xl ${
+                  className={`pointer-events-none absolute h-32 w-32 sm:h-40 sm:w-40 rounded-full blur-3xl ${
                     isDark ? "bg-[#d95338]/20" : "bg-[#d95338]/12"
                   }`}
                 />
 
                 {/* Center Runmark Logo */}
                 <div
-                  className={`relative z-20 flex h-24 w-24 items-center justify-center rounded-full border transition-transform duration-500 hover:scale-105 ${
+                  className={`relative z-20 flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-full border transition-transform duration-500 hover:scale-105 ${
                     isDark
                       ? "border-white/15 bg-[#141311] shadow-[0_0_50px_-10px_rgba(217,83,56,0.35)]"
                       : "border-[#181715]/10 bg-[#141311] shadow-[0_20px_50px_-15px_rgba(217,83,56,0.35)]"
@@ -302,17 +315,17 @@ export function LandingPage() {
                   <img
                     src="/runmark%20logo.svg"
                     alt="Runmark"
-                    className="h-14 w-14 object-contain"
+                    className="h-11 w-11 sm:h-14 sm:w-14 object-contain"
                   />
                 </div>
 
                 {/* 3 Clean Atom-Style Elliptical Orbits (3 tools per orbit) */}
                 {ORBIT_GROUPS.map((group, idx) => (
                   <EllipticalOrbit
-                    key={group.tilt}
-                    size={360}
-                    rx={164}
-                    ry={82}
+                    key={`${group.tilt}-${isMobileOrbit ? "m" : "d"}`}
+                    size={isMobileOrbit ? 288 : 360}
+                    rx={isMobileOrbit ? 130 : 164}
+                    ry={isMobileOrbit ? 66 : 82}
                     tilt={group.tilt}
                     duration={group.duration}
                     reverse={group.reverse}
@@ -333,7 +346,7 @@ export function LandingPage() {
                         src={item.src}
                         alt={item.name}
                         title={item.name}
-                        className={`h-7 w-7 object-contain transition-transform duration-300 hover:scale-125 ${
+                        className={`h-6 w-6 sm:h-7 sm:w-7 object-contain transition-transform duration-300 hover:scale-125 ${
                           isDark
                             ? "brightness-0 invert opacity-85 hover:opacity-100 drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]"
                             : "grayscale opacity-85 hover:grayscale-0 hover:opacity-100 drop-shadow-[0_2px_8px_rgba(24,23,21,0.12)]"
@@ -733,7 +746,7 @@ export function LandingPage() {
               </p>
             </div>
 
-            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {[
                 { icon: Webhook, title: "Ingest", sub: "Webhooks & Logs" },
                 { icon: Search, title: "Investigate", sub: "Slice & Analyze" },

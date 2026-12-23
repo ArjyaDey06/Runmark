@@ -278,8 +278,43 @@ export default function DocsPage() {
         </div>
       </section>
 
+      {/* Mobile & Tablet Sticky Step Bar */}
+      <div
+        className={`lg:hidden sticky top-14 z-30 border-b backdrop-blur-md ${borderCol} ${
+          isDark ? "bg-[#0d0c0b]/90" : "bg-[#faf8f5]/90"
+        }`}
+      >
+        <nav
+          aria-label="Steps mobile"
+          className="mx-auto flex max-w-6xl items-center gap-2 overflow-x-auto px-4 py-2.5 no-scrollbar"
+        >
+          {STEPS.map((step) => {
+            const active = activeStep === step.id;
+            return (
+              <a
+                key={step.id}
+                href={`#${step.id}`}
+                onClick={() => setActiveStep(step.id)}
+                className={`shrink-0 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium transition-colors ${
+                  active
+                    ? isDark
+                      ? "border-[#eb6a4d]/50 bg-[#eb6a4d]/15 text-[#f4f0e8]"
+                      : "border-[#d95338]/50 bg-[#d95338]/10 text-[#181715]"
+                    : `${borderCol} ${mutedText}`
+                }`}
+              >
+                <span className="font-mono text-[10px] opacity-75">
+                  {step.num}
+                </span>
+                <span>{step.label}</span>
+              </a>
+            );
+          })}
+        </nav>
+      </div>
+
       {/* 2-Column Docs Body */}
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6 py-10 md:py-14">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6 py-8 md:py-14">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           {/* Left Sticky Sidebar */}
           <aside className="hidden lg:block lg:col-span-3 lg:sticky lg:top-24 lg:self-start">
@@ -323,9 +358,9 @@ export default function DocsPage() {
           </aside>
 
           {/* Right Content Column */}
-          <div className="lg:col-span-9 divide-y divide-current/10">
+          <div className="min-w-0 lg:col-span-9 divide-y divide-current/10">
             {/* 01 What you need */}
-            <section id="need" className="scroll-mt-24 pb-12 space-y-5">
+            <section id="need" className="scroll-mt-28 lg:scroll-mt-24 pb-12 space-y-5">
               <div className="space-y-1.5">
                 <p className={`font-mono text-[11px] uppercase tracking-widest ${coralText}`}>
                   Step · 01
@@ -368,7 +403,7 @@ export default function DocsPage() {
             </section>
 
             {/* 02 Start it locally */}
-            <section id="start" className="scroll-mt-24 py-12 space-y-5">
+            <section id="start" className="scroll-mt-28 lg:scroll-mt-24 py-12 space-y-5">
               <div className="space-y-1.5">
                 <p className={`font-mono text-[11px] uppercase tracking-widest ${coralText}`}>
                   Step · 02
@@ -418,7 +453,7 @@ cd Runmark/frontend && npm install && npm run dev`}
             </section>
 
             {/* 03 Sign in & Workspaces */}
-            <section id="sign-in" className="scroll-mt-24 py-12 space-y-5">
+            <section id="sign-in" className="scroll-mt-28 lg:scroll-mt-24 py-12 space-y-5">
               <div className="space-y-1.5">
                 <p className={`font-mono text-[11px] uppercase tracking-widest ${coralText}`}>
                   Step · 03
@@ -459,7 +494,7 @@ cd Runmark/frontend && npm install && npm run dev`}
             </section>
 
             {/* 04 Connect providers */}
-            <section id="providers" className="scroll-mt-24 py-12 space-y-5">
+            <section id="providers" className="scroll-mt-28 lg:scroll-mt-24 py-12 space-y-5">
               <div className="space-y-1.5">
                 <p className={`font-mono text-[11px] uppercase tracking-widest ${coralText}`}>
                   Step · 04
@@ -523,7 +558,7 @@ cd Runmark/frontend && npm install && npm run dev`}
             </section>
 
             {/* 05 AI investigator */}
-            <section id="investigator" className="scroll-mt-24 py-12 space-y-5">
+            <section id="investigator" className="scroll-mt-28 lg:scroll-mt-24 py-12 space-y-5">
               <div className="space-y-1.5">
                 <p className={`font-mono text-[11px] uppercase tracking-widest ${coralText}`}>
                   Step · 05
@@ -577,7 +612,7 @@ OLLAMA_MODEL=llama3.1:8b`}
             </section>
 
             {/* 06 Trigger a failure */}
-            <section id="break" className="scroll-mt-24 py-12 space-y-5">
+            <section id="break" className="scroll-mt-28 lg:scroll-mt-24 py-12 space-y-5">
               <div className="space-y-1.5">
                 <p className={`font-mono text-[11px] uppercase tracking-widest ${coralText}`}>
                   Step · 06
@@ -603,7 +638,7 @@ OLLAMA_MODEL=llama3.1:8b`}
             </section>
 
             {/* 07 Alerts & notifications */}
-            <section id="alerts" className="scroll-mt-24 py-12 space-y-5">
+            <section id="alerts" className="scroll-mt-28 lg:scroll-mt-24 py-12 space-y-5">
               <div className="space-y-1.5">
                 <p className={`font-mono text-[11px] uppercase tracking-widest ${coralText}`}>
                   Step · 07
@@ -629,7 +664,7 @@ EMAIL_FROM="Runmark <notifications@yourdomain.com>"`}
             </section>
 
             {/* 08 Production */}
-            <section id="production" className="scroll-mt-24 pt-12 space-y-5">
+            <section id="production" className="scroll-mt-28 lg:scroll-mt-24 pt-12 space-y-5">
               <div className="space-y-1.5">
                 <p className={`font-mono text-[11px] uppercase tracking-widest ${coralText}`}>
                   Step · 08
