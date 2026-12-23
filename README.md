@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="frontend/public/runmark%20logo nobg.png" alt="Runmark logo" width="84" style="border-radius: 18px;" />
+<img src="frontend/public/runmark%20logo.svg" alt="Runmark logo" width="84" style="border-radius: 18px;" />
 
 # Runmark
 
