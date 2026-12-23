@@ -18,7 +18,7 @@ and get root-cause reports where every claim is verified against the real job lo
 [Live demo](https://runmarkdev.vercel.app) · [Quick start](#quick-start) · [How it works](#how-it-works) · [AI investigator](#the-ai-investigator) · [Every screen](#every-screen) · [Commands](#commands--why-you-run-them)
 
 <br />
-<img src="frontend/public/dashboard.png" alt="Runmark Overview" width="100%" style="border-radius: 10px;" />
+<img src="frontend/public/nlanding.png" alt="Runmark Overview" width="100%" style="border-radius: 10px;" />
 
 </div>
 
@@ -60,42 +60,32 @@ Visit **[runmarkdev.vercel.app](https://runmarkdev.vercel.app)** and click **Try
 <table>
   <tr>
     <td width="50%">
-      <img src="frontend/public/landing.png" alt="Runmark Landing Page" />
-      <p align="center"><strong>Landing &amp; Live Demo</strong><br />Editorial pitch with zero-signup interactive demo</p>
-    </td>
-    <td width="50%">
       <img src="frontend/public/personal%20workspace.png" alt="Runmark Personal Workspace" />
       <p align="center"><strong>Workspace Overview</strong><br />Multi-workspace KPIs, 14-day activity &amp; repo health</p>
     </td>
-  </tr>
-  <tr>
     <td width="50%">
       <img src="frontend/public/failure%20of%20workflow.png" alt="Failed Workflow Run" />
       <p align="center"><strong>Workflow Failure Triage</strong><br />Failed jobs, steps &amp; inline AI diagnosis</p>
     </td>
+  </tr>
+  <tr>
     <td width="50%">
       <img src="frontend/public/investigation%20report.png" alt="AI Investigation Report" />
       <p align="center"><strong>Evidence-Verified Report</strong><br />Root cause, suggested fix &amp; verbatim log citations</p>
     </td>
-  </tr>
-  <tr>
     <td width="50%">
       <img src="frontend/public/deployments.png" alt="Deployments Feed" />
       <p align="center"><strong>Deployments Feed</strong><br />Vercel &amp; Railway deploys with provider filters</p>
     </td>
+  </tr>
+  <tr>
     <td width="50%">
       <img src="frontend/public/deployment%20incidents.png" alt="Deployment Incident" />
       <p align="center"><strong>Deployment Investigation</strong><br />Build &amp; runtime crash diagnosis for live deploys</p>
     </td>
-  </tr>
-  <tr>
     <td width="50%">
       <img src="frontend/public/deployment%20integrations.png" alt="Provider Integrations" />
       <p align="center"><strong>Hosting Integrations</strong><br />Connect Vercel &amp; Railway tokens and toggle services</p>
-    </td>
-    <td width="50%">
-      <img src="frontend/public/dashboard.png" alt="Analytics &amp; Demo Mode" />
-      <p align="center"><strong>Analytics &amp; Demo Mode</strong><br />Failure category breakdown &amp; simulated run trigger</p>
     </td>
   </tr>
 </table>
