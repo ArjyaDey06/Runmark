@@ -93,12 +93,12 @@ export function LandingPage() {
   const { enterDemo } = useAuth();
   const [rangeTab, setRangeTab] = useState<"7d" | "14d" | "30d">("14d");
   const [signingIn, setSigningIn] = useState(false);
-  const [isDark, setIsDark] = useState(false);
+  const [isDark, setIsDark] = useState(true);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
       const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-      if (saved === "dark") setIsDark(true);
+      if (saved === "light") setIsDark(false);
     }
   }, []);
 

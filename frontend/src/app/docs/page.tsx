@@ -102,13 +102,13 @@ function CodeBlock({
 export default function DocsPage() {
   const router = useRouter();
   const { enterDemo } = useAuth();
-  const [isDark, setIsDark] = useState(false);
+  const [isDark, setIsDark] = useState(true);
   const [activeStep, setActiveStep] = useState<string>("need");
 
   useEffect(() => {
     if (typeof window !== "undefined") {
       const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-      if (saved === "dark") setIsDark(true);
+      if (saved === "light") setIsDark(false);
     }
   }, []);
 
