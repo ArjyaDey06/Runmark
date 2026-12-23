@@ -106,24 +106,34 @@ Visit **[runmarkdev.vercel.app](https://runmarkdev.vercel.app)** and click **Try
 
 ```mermaid
 flowchart LR
-    subgraph Sources
-        GH["GitHub Actions<br/>webhooks & logs"]
-        DEP["Vercel & Railway<br/>deploys & build/runtime logs"]
+    subgraph Sources["Failure Sources"]
+        GH["GitHub Actions<br/>workflow_run · workflow_job"]
+        DEP["Vercel & Railway<br/>deploys · build & runtime logs"]
     end
 
-    WH["Verify signature<br/>dedup delivery · enqueue"]
-    WQ["Redis + ARQ<br/>background worker"]
-    LOG["Fetch job logs<br/>slice error windows"]
-    AI["Groq / Ollama<br/>structured JSON"]
-    VER["Citation verifier<br/>check verbatim quotes"]
-    DB[("Supabase<br/>PostgreSQL")]
-    ALERT["Email · Slack · Discord<br/>per-destination dedup"]
-    UI["Next.js Console<br/>Runs · Incidents · Charts"]
+    subgraph Ingest["FastAPI Ingestion & Sync"]
+        WH["HMAC-SHA256 Verify<br/>delivery dedup"]
+        SYNC["Provider Adapters<br/>token decrypt · sync"]
+    end
 
-    GH --> WH
-    DEP --> WH
+    WQ["Redis + ARQ<br/>async worker queue"]
+
+    subgraph Pipeline["Investigation Pipeline"]
+        LOG["Fetch Logs & Strip ANSI<br/>slice error windows"]
+        AI["Groq / Ollama<br/>structured JSON diagnosis"]
+        VER["Citation Verifier<br/>verbatim log match"]
+    end
+
+    DB[("PostgreSQL<br/>Workspaces · Runs · Incidents")]
+    ALERT["Resend Email · Slack · Discord<br/>per-destination dedup"]
+    UI["Next.js 15 Console<br/>Runs · Deployments · Incidents · Docs"]
+
+    GH -- "webhooks" --> WH
+    DEP -- "API sync" --> SYNC
     WH --> DB
+    SYNC --> DB
     WH -- "on failure" --> WQ
+    SYNC -- "on failure" --> WQ
     WQ --> LOG --> AI --> VER --> DB
     VER --> ALERT
     DB --> UI
@@ -146,7 +156,8 @@ Webhook ingestion returns immediately. Downloading job logs, slicing error windo
 
 | Screen | Route | What it does |
 | :--- | :--- | :--- |
-| **Landing & Demo** | `/` | Editorial pitch, animated live-loop preview, 1-click **Try the live demo**, and Google Sign-In |
+| **Landing & Demo** | `/` | Editorial pitch, orbital integration hero, 1-click **Try the live demo**, and Google Sign-In |
+| **Documentation** | `/docs` | Sticky step-by-step setup guide (`01`–`08`) with copyable `Terminal` & `.env` blocks |
 | **Overview** | `/` *(signed in / demo)* | Interactive KPI strip, 14-day Recharts activity & failure-category charts, repo health cards, and latest runs |
 | **Workflow Runs** | `/runs` | Filterable (`All / Failed / Passed`) and searchable feed of GitHub Actions runs |
 | **Run Detail** | `/runs/[id]` | Per-job status, failed steps, AI summary card, and **Re-investigate** trigger |
