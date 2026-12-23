@@ -22,7 +22,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
-import { OrbitingCircles } from "@/components/ui/orbiting-circles";
+import { EllipticalOrbit } from "@/components/ui/orbiting-circles";
 import { signInWithGoogle } from "@/lib/firebase";
 
 const REPO_URL = "https://github.com/ArjyaDey06/Runmark";
@@ -39,17 +39,19 @@ const INTEGRATIONS = [
   { name: "Email", src: "/google-gmail.svg" },
 ];
 
-const INNER_ORBIT = [
-  { name: "Groq", src: "/groq.svg", deg: 0 },
-  { name: "Ollama", src: "/ollama-icon.svg", deg: 120 },
-  { name: "Railway", src: "/railway-icon.svg", deg: 240 },
+const ORBIT_A = [
+  { name: "GitHub", src: "/github-icon.svg" },
+  { name: "Vercel", src: "/vercel-icon.svg" },
+  { name: "Railway", src: "/railway-icon.svg" },
+  { name: "Groq", src: "/groq.svg" },
+  { name: "Ollama", src: "/ollama-icon.svg" },
 ];
 
-const OUTER_ORBIT = [
-  { name: "GitHub", src: "/github-icon.svg", deg: 0 },
-  { name: "Vercel", src: "/vercel-icon.svg", deg: 90 },
-  { name: "Discord", src: "/discord-icon.svg", deg: 180 },
-  { name: "Slack", src: "/slack-icon.svg", deg: 270 },
+const ORBIT_B = [
+  { name: "GitHub Actions", src: "/github-actions.svg" },
+  { name: "Slack", src: "/slack-icon.svg" },
+  { name: "Discord", src: "/discord-icon.svg" },
+  { name: "Gmail", src: "/google-gmail.svg" },
 ];
 
 const MINI_BARS = [38, 62, 45, 78, 54, 90, 42, 68, 84, 52, 95, 72];
@@ -249,7 +251,7 @@ export function LandingPage() {
 
             {/* Right Orbital Integration Diagram */}
             <div className="lg:col-span-7 flex items-center justify-center animate-fade-up [animation-delay:120ms]">
-              <div className="relative flex h-[360px] w-full max-w-[440px] sm:h-[400px] items-center justify-center overflow-hidden select-none">
+              <div className="relative flex h-[320px] w-[320px] sm:h-[360px] sm:w-[360px] items-center justify-center select-none scale-[0.88] sm:scale-100">
                 {/* Ambient coral glow behind center */}
                 <div
                   aria-hidden="true"
@@ -260,69 +262,75 @@ export function LandingPage() {
 
                 {/* Center Runmark Logo */}
                 <div
-                  className={`relative z-20 flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-2xl border transition-transform duration-500 hover:scale-105 ${
+                  className={`relative z-20 flex h-24 w-24 items-center justify-center rounded-full border transition-transform duration-500 hover:scale-105 ${
                     isDark
-                      ? "border-white/15 bg-[#191614] shadow-[0_0_50px_-10px_rgba(217,83,56,0.35)]"
+                      ? "border-white/15 bg-[#141311] shadow-[0_0_50px_-10px_rgba(217,83,56,0.35)]"
                       : "border-[#181715]/10 bg-[#141311] shadow-[0_20px_50px_-15px_rgba(217,83,56,0.35)]"
                   }`}
                 >
                   <img
                     src="/runmark%20logo.svg"
                     alt="Runmark"
-                    className="h-14 w-14 sm:h-16 sm:w-16 object-contain"
+                    className="h-14 w-14 object-contain"
                   />
                 </div>
 
-                {/* Inner Orbit */}
-                <OrbitingCircles
-                  radius={92}
-                  duration={22}
-                  iconSize={34}
+                {/* Criss-Crossing Elliptical Orbit A */}
+                <EllipticalOrbit
+                  size={360}
+                  rx={164}
+                  ry={86}
+                  tilt={-42}
+                  duration={26}
                   pathClassName={
                     isDark
-                      ? "stroke-[#d95338]/25 [stroke-dasharray:4_4]"
-                      : "stroke-[#d95338]/30 [stroke-dasharray:4_4]"
+                      ? "stroke-white/15 stroke-[1.25]"
+                      : "stroke-[#181715]/15 stroke-[1.25]"
                   }
                 >
-                  {INNER_ORBIT.map((item) => (
+                  {ORBIT_A.map((item) => (
                     <img
                       key={item.name}
                       src={item.src}
                       alt={item.name}
                       title={item.name}
-                      className={`h-7 w-7 object-contain transition-transform duration-300 hover:scale-110 ${
+                      className={`h-7 w-7 object-contain transition-transform duration-300 hover:scale-115 ${
                         isDark
-                          ? "brightness-0 invert opacity-85 hover:opacity-100"
-                          : "grayscale opacity-80 hover:grayscale-0 hover:opacity-100"
+                          ? "brightness-0 invert opacity-85 hover:opacity-100 drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]"
+                          : "grayscale opacity-85 hover:grayscale-0 hover:opacity-100 drop-shadow-[0_2px_8px_rgba(24,23,21,0.12)]"
                       }`}
                     />
                   ))}
-                </OrbitingCircles>
+                </EllipticalOrbit>
 
-                {/* Outer Orbit */}
-                <OrbitingCircles
-                  radius={148}
-                  duration={32}
+                {/* Criss-Crossing Elliptical Orbit B */}
+                <EllipticalOrbit
+                  size={360}
+                  rx={164}
+                  ry={86}
+                  tilt={42}
+                  duration={22}
                   reverse
-                  iconSize={38}
                   pathClassName={
-                    isDark ? "stroke-white/10" : "stroke-[#181715]/10"
+                    isDark
+                      ? "stroke-[#d95338]/30 stroke-[1.25]"
+                      : "stroke-[#d95338]/35 stroke-[1.25]"
                   }
                 >
-                  {OUTER_ORBIT.map((item) => (
+                  {ORBIT_B.map((item) => (
                     <img
                       key={item.name}
                       src={item.src}
                       alt={item.name}
                       title={item.name}
-                      className={`h-8 w-8 object-contain transition-transform duration-300 hover:scale-110 ${
+                      className={`h-7 w-7 object-contain transition-transform duration-300 hover:scale-115 ${
                         isDark
-                          ? "brightness-0 invert opacity-85 hover:opacity-100"
-                          : "grayscale opacity-80 hover:grayscale-0 hover:opacity-100"
+                          ? "brightness-0 invert opacity-85 hover:opacity-100 drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]"
+                          : "grayscale opacity-85 hover:grayscale-0 hover:opacity-100 drop-shadow-[0_2px_8px_rgba(24,23,21,0.12)]"
                       }`}
                     />
                   ))}
-                </OrbitingCircles>
+                </EllipticalOrbit>
               </div>
             </div>
           </div>

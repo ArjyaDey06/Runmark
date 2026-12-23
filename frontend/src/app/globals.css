@@ -64,6 +64,18 @@
   .animate-orbit {
     animation: orbit calc(var(--duration) * 1s) linear infinite;
   }
+  .animate-orbit-ellipse {
+    animation: orbit-ellipse var(--orbit-duration, 24s) linear infinite;
+  }
+}
+
+@keyframes orbit-ellipse {
+  0% {
+    offset-distance: 0%;
+  }
+  100% {
+    offset-distance: 100%;
+  }
 }
 
 @keyframes orbit {

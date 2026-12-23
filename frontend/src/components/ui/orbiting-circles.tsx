@@ -76,3 +76,80 @@ export function OrbitingCircles({
     </>
   );
 }
+
+export interface EllipticalOrbitProps {
+  children?: React.ReactNode;
+  rx?: number;
+  ry?: number;
+  tilt?: number;
+  size?: number;
+  duration?: number;
+  speed?: number;
+  reverse?: boolean;
+  path?: boolean;
+  pathClassName?: string;
+  className?: string;
+}
+
+export function EllipticalOrbit({
+  children,
+  rx = 164,
+  ry = 86,
+  tilt = 42,
+  size = 360,
+  duration = 24,
+  speed = 1,
+  reverse = false,
+  path = true,
+  pathClassName,
+  className,
+}: EllipticalOrbitProps) {
+  const calculatedDuration = duration / speed;
+  const count = Math.max(React.Children.count(children), 1);
+  const half = size / 2;
+  const startX = half - rx;
+  const endX = half + rx;
+  const pathD = `M ${startX} ${half} A ${rx} ${ry} 0 1 0 ${endX} ${half} A ${rx} ${ry} 0 1 0 ${startX} ${half} Z`;
+
+  return (
+    <div
+      style={{ transform: `rotate(${tilt}deg)` }}
+      className={cn("pointer-events-none absolute inset-0", className)}
+    >
+      {path && (
+        <svg
+          width={size}
+          height={size}
+          viewBox={`0 0 ${size} ${size}`}
+          className="absolute inset-0 size-full"
+        >
+          <path
+            d={pathD}
+            fill="none"
+            className={cn(
+              "stroke-black/15 stroke-[1.25] dark:stroke-white/15",
+              pathClassName
+            )}
+          />
+        </svg>
+      )}
+      {React.Children.map(children, (child, index) => (
+        <div
+          key={index}
+          style={
+            {
+              offsetPath: `path("${pathD}")`,
+              offsetRotate: "0deg",
+              "--orbit-duration": `${calculatedDuration}s`,
+              animationDelay: `${-(calculatedDuration / count) * index}s`,
+              animationDirection: reverse ? "reverse" : "normal",
+            } as React.CSSProperties
+          }
+          className="animate-orbit-ellipse pointer-events-auto absolute top-0 left-0 flex items-center justify-center"
+        >
+          <div style={{ transform: `rotate(${-tilt}deg)` }}>{child}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
