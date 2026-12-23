@@ -167,6 +167,9 @@ export function LandingPage() {
             <a href="#integrations" className="hover:text-current transition-colors">
               Integrations
             </a>
+            <Link href="/docs" className="hover:text-current transition-colors">
+              Docs
+            </Link>
             <a
               href={REPO_URL}
               target="_blank"
@@ -944,13 +947,14 @@ export function LandingPage() {
                   </a>
                 </li>
                 <li>
-                  <span
-                    className={`inline-flex items-center gap-1 underline-offset-4 hover:underline decoration-[#d95338]/70 transition-colors cursor-default ${
+                  <Link
+                    href="/docs"
+                    className={`inline-flex items-center gap-1 underline-offset-4 hover:underline decoration-[#d95338]/70 transition-colors ${
                       isDark ? "hover:text-[#f4f0e8]" : "hover:text-[#181715]"
                     }`}
                   >
                     Documentation
-                  </span>
+                  </Link>
                 </li>
                 <li>
                   <a
