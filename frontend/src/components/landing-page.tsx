@@ -214,17 +214,6 @@ export function LandingPage() {
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
             {/* Left Copy */}
             <div className="lg:col-span-5 space-y-5 animate-fade-up">
-              <div
-                className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-[11px] ${
-                  isDark
-                    ? "border-[#eb6a4d]/30 bg-[#eb6a4d]/10 text-[#eb6a4d]"
-                    : "border-[#f2cbc3] bg-[#fdf1ee] text-[#b93822]"
-                }`}
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-[#d95338] animate-pulse" />
-                Live Demo Available
-              </div>
-
               <h1 className="text-[44px] font-semibold leading-[1.01] tracking-[-0.04em] sm:text-5xl lg:text-[58px]">
                 Every red build
                 <br />
@@ -438,9 +427,6 @@ export function LandingPage() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 py-14 md:py-16">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
             <div className="lg:col-span-4 space-y-2">
-              <p className={`font-mono text-[10px] uppercase tracking-widest ${subtleText}`}>
-                / 01 · Why Runmark
-              </p>
               <h2 className="text-2xl font-semibold leading-tight tracking-[-0.025em] sm:text-3xl">
                 A deeper look into every{" "}
                 <span className={`font-serif-display font-normal italic ${coralText}`}>
@@ -491,9 +477,6 @@ export function LandingPage() {
         <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#141311] p-7 sm:p-10 text-[#f4f0e8] shadow-xl">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
             <div className="lg:col-span-4 space-y-4">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-[#8c8579]">
-                / 02 · The Investigation
-              </p>
               <h2 className="text-3xl font-semibold leading-[1.08] tracking-[-0.03em]">
                 Evidence,{" "}
                 <span className="font-serif-display font-normal italic text-[#e8735b]">
@@ -564,9 +547,6 @@ export function LandingPage() {
       <section id="integrations" className="mx-auto w-full max-w-6xl px-4 sm:px-6 py-14 md:py-16">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
           <div className="lg:col-span-4 space-y-2">
-            <p className={`font-mono text-[10px] uppercase tracking-widest ${subtleText}`}>
-              / 03 · Integrations
-            </p>
             <h2 className="text-2xl font-semibold leading-tight tracking-[-0.025em] sm:text-3xl">
               Works with{" "}
               <span className={`font-serif-display font-normal italic ${coralText}`}>
@@ -608,9 +588,6 @@ export function LandingPage() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 py-14 md:py-16">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
             <div className="lg:col-span-4 space-y-3">
-              <p className={`font-mono text-[10px] uppercase tracking-widest ${subtleText}`}>
-                / 04 · For Teams
-              </p>
               <h2 className="text-2xl font-semibold leading-tight tracking-[-0.025em] sm:text-3xl">
                 Built for teams that{" "}
                 <span className={`font-serif-display font-normal italic ${coralText}`}>
@@ -740,9 +717,6 @@ export function LandingPage() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 py-14 md:py-16">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
             <div className="lg:col-span-4 space-y-2">
-              <p className={`font-mono text-[10px] uppercase tracking-widest ${subtleText}`}>
-                / 05 · How it works
-              </p>
               <h2 className="text-2xl font-semibold leading-tight tracking-[-0.025em] sm:text-3xl">
                 From a red build to a{" "}
                 <span className={`font-serif-display font-normal italic ${coralText}`}>
