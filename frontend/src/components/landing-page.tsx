@@ -9,13 +9,10 @@ import {
   ArrowUp,
   ArrowUpRight,
   CheckCircle2,
-  FolderGit2,
-  LayoutDashboard,
+  Loader2,
   Moon,
   Play,
-  Rocket,
   Search,
-  Settings,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
@@ -30,17 +27,6 @@ import { signInWithGoogle } from "@/lib/firebase";
 const REPO_URL = "https://github.com/ArjyaDey06/Runmark";
 const THEME_STORAGE_KEY = "runmark_landing_theme";
 
-const LOG_LINES: { num: string; text: string; kind?: "err" | "dim" }[] = [
-  { num: "34", text: "    resp = client.post('/api/v1/checkout')", kind: "dim" },
-  { num: "35", text: "    status_code = resp.status_code  # 500" },
-  { num: "36", text: ">   assert status_code == 200", kind: "err" },
-  {
-    num: "48",
-    text: "E   AssertionError: Checkout API failed with HTTP 500",
-    kind: "err",
-  },
-];
-
 const INTEGRATIONS = [
   { name: "GitHub", src: "/github-actions.svg" },
   { name: "Vercel", src: "/vercel-icon.svg" },
@@ -52,14 +38,17 @@ const INTEGRATIONS = [
   { name: "Email", src: "/google-gmail.svg" },
 ];
 
-const HERO_LOGOS = [
-  { name: "GitHub", src: "/github-icon.svg" },
-  { name: "Vercel", src: "/vercel-icon.svg" },
-  { name: "Railway", src: "/railway-icon.svg" },
-  { name: "Groq", src: "/groq.svg" },
-  { name: "Ollama", src: "/ollama-icon.svg" },
-  { name: "Slack", src: "/slack-icon.svg" },
-  { name: "Discord", src: "/discord-icon.svg" },
+const INNER_ORBIT = [
+  { name: "Groq", src: "/groq.svg", deg: 0 },
+  { name: "Ollama", src: "/ollama-icon.svg", deg: 120 },
+  { name: "Railway", src: "/railway-icon.svg", deg: 240 },
+];
+
+const OUTER_ORBIT = [
+  { name: "GitHub", src: "/github-icon.svg", deg: 0 },
+  { name: "Vercel", src: "/vercel-icon.svg", deg: 90 },
+  { name: "Discord", src: "/discord-icon.svg", deg: 180 },
+  { name: "Slack", src: "/slack-icon.svg", deg: 270 },
 ];
 
 const MINI_BARS = [38, 62, 45, 78, 54, 90, 42, 68, 84, 52, 95, 72];
@@ -78,7 +67,6 @@ function GoogleIcon({ className = "h-4 w-4" }: { className?: string }) {
 export function LandingPage() {
   const router = useRouter();
   const { enterDemo } = useAuth();
-  const [heroTab, setHeroTab] = useState<"investigation" | "logs" | "details">("investigation");
   const [rangeTab, setRangeTab] = useState<"7d" | "14d" | "30d">("14d");
   const [signingIn, setSigningIn] = useState(false);
   const [isDark, setIsDark] = useState(false);
@@ -256,167 +244,197 @@ export function LandingPage() {
                   {signingIn ? "Signing in..." : "Google"}
                 </button>
               </div>
-
-              {/* Mini Stack Bar */}
-              <div className="pt-4 flex flex-wrap items-center gap-5">
-                {HERO_LOGOS.map((item) => (
-                  <img
-                    key={item.name}
-                    src={item.src}
-                    alt={item.name}
-                    title={item.name}
-                    className={`h-5 w-5 object-contain transition-all hover:scale-110 ${
-                      isDark
-                        ? "brightness-0 invert opacity-75 hover:opacity-100"
-                        : "grayscale opacity-75 hover:grayscale-0 hover:opacity-100"
-                    }`}
-                  />
-                ))}
-              </div>
             </div>
 
-            {/* Right Full Mini-App Window */}
-            <div className="lg:col-span-7 animate-fade-up [animation-delay:120ms]">
-              <div
-                className={`rounded-2xl border p-1.5 transition-transform duration-500 lg:rotate-[0.75deg] hover:rotate-0 ${borderCol} ${
-                  isDark
-                    ? "bg-[#191614]/90 shadow-[0_30px_70px_-20px_rgba(0,0,0,0.75)]"
-                    : "bg-white/90 shadow-[0_32px_70px_-28px_rgba(24,23,21,0.22)]"
-                }`}
-              >
-                <div className={`overflow-hidden rounded-xl border ${borderCol} ${cardBg}`}>
-                  {/* macOS Chrome */}
-                  <div className={`flex items-center justify-between border-b px-3.5 py-2 ${borderCol} ${subBg}`}>
-                    <div className="flex items-center gap-1.5">
-                      <span className="h-2.5 w-2.5 rounded-full bg-[#e57368]/70" />
-                      <span className="h-2.5 w-2.5 rounded-full bg-[#e6b450]/70" />
-                      <span className="h-2.5 w-2.5 rounded-full bg-[#5fb383]/70" />
-                    </div>
-                    <span className={`font-mono text-[10px] ${subtleText}`}>
-                      runmarkdev.vercel.app
-                    </span>
-                    <span className="h-4 w-4 rounded-full bg-[#d95338]/20 text-[9px] font-bold flex items-center justify-center text-[#d95338]">
-                      A
-                    </span>
+            {/* Right Orbital Integration Diagram */}
+            <div className="lg:col-span-7 flex items-center justify-center animate-fade-up [animation-delay:120ms]">
+              <div className="relative flex h-[310px] w-[310px] sm:h-[370px] sm:w-[370px] items-center justify-center select-none">
+                {/* Ambient coral glow behind center */}
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute h-40 w-40 rounded-full blur-3xl ${
+                    isDark ? "bg-[#d95338]/20" : "bg-[#d95338]/12"
+                  }`}
+                />
+
+                {/* Decorative tilted elliptical orbit paths */}
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute h-[250px] w-[340px] sm:h-[290px] sm:w-[400px] rounded-full border rotate-[-18deg] ${
+                    isDark ? "border-white/[0.06]" : "border-[#181715]/[0.07]"
+                  }`}
+                />
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute h-[250px] w-[340px] sm:h-[290px] sm:w-[400px] rounded-full border rotate-[22deg] ${
+                    isDark ? "border-white/[0.06]" : "border-[#181715]/[0.07]"
+                  }`}
+                />
+
+                {/* Outer Orbital Ring */}
+                <div
+                  className={`relative flex h-[280px] w-[280px] sm:h-[332px] sm:w-[332px] items-center justify-center rounded-full border ${
+                    isDark ? "border-white/10" : "border-[#181715]/10"
+                  }`}
+                >
+                  <div className="absolute inset-0 animate-[spin_34s_linear_infinite_reverse]">
+                    {OUTER_ORBIT.map((item) => (
+                      <div
+                        key={item.name}
+                        className="absolute inset-0"
+                        style={{ transform: `rotate(${item.deg}deg)` }}
+                      >
+                        <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2">
+                          <div style={{ transform: `rotate(-${item.deg}deg)` }}>
+                            <div
+                              title={item.name}
+                              className="animate-[spin_34s_linear_infinite] flex h-10 w-10 items-center justify-center"
+                            >
+                              <img
+                                src={item.src}
+                                alt={item.name}
+                                className={`h-7 w-7 sm:h-8 sm:w-8 object-contain transition-transform duration-300 hover:scale-110 ${
+                                  isDark
+                                    ? "brightness-0 invert opacity-85 hover:opacity-100 drop-shadow-[0_2px_10px_rgba(255,255,255,0.12)]"
+                                    : "grayscale opacity-80 hover:grayscale-0 hover:opacity-100 drop-shadow-[0_2px_8px_rgba(24,23,21,0.12)]"
+                                }`}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
                   </div>
 
-                  {/* Mini App Grid: Left Mini Sidebar + Right Content */}
-                  <div className="grid grid-cols-1 sm:grid-cols-12">
-                    {/* Mini Sidebar */}
-                    <div className={`hidden sm:flex sm:col-span-3 flex-col gap-1 border-r p-3 text-[11px] ${borderCol} ${subBg}`}>
-                      <div className={`mb-2 px-2 font-mono text-[10px] uppercase ${subtleText}`}>
-                        Acme Eng
-                      </div>
-                      {[
-                        { label: "Overview", icon: LayoutDashboard, active: false },
-                        { label: "Incidents", icon: ShieldAlert, active: true },
-                        { label: "Deployments", icon: Rocket, active: false },
-                        { label: "Repositories", icon: FolderGit2, active: false },
-                        { label: "Settings", icon: Settings, active: false },
-                      ].map((item) => {
-                        const Icon = item.icon;
-                        return (
-                          <div
-                            key={item.label}
-                            className={`flex items-center gap-2 rounded-md px-2 py-1.5 ${
-                              item.active
-                                ? isDark
-                                  ? "bg-[#eb6a4d]/15 text-[#eb6a4d] font-medium"
-                                  : "bg-[#fdf1ee] text-[#b93822] font-medium"
-                                : mutedText
-                            }`}
-                          >
-                            <Icon className="h-3 w-3 shrink-0" />
-                            <span className="truncate">{item.label}</span>
+                  {/* Inner Orbital Ring */}
+                  <div
+                    className={`relative flex h-[176px] w-[176px] sm:h-[208px] sm:w-[208px] items-center justify-center rounded-full border border-dashed ${
+                      isDark ? "border-[#d95338]/25" : "border-[#d95338]/30"
+                    }`}
+                  >
+                    <div className="absolute inset-0 animate-[spin_22s_linear_infinite]">
+                      {INNER_ORBIT.map((item) => (
+                        <div
+                          key={item.name}
+                          className="absolute inset-0"
+                          style={{ transform: `rotate(${item.deg}deg)` }}
+                        >
+                          <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2">
+                            <div style={{ transform: `rotate(-${item.deg}deg)` }}>
+                              <div
+                                title={item.name}
+                                className="animate-[spin_22s_linear_infinite_reverse] flex h-9 w-9 items-center justify-center"
+                              >
+                                <img
+                                  src={item.src}
+                                  alt={item.name}
+                                  className={`h-6 w-6 sm:h-7 sm:w-7 object-contain transition-transform duration-300 hover:scale-110 ${
+                                    isDark
+                                      ? "brightness-0 invert opacity-85 hover:opacity-100 drop-shadow-[0_2px_10px_rgba(255,255,255,0.12)]"
+                                      : "grayscale opacity-80 hover:grayscale-0 hover:opacity-100 drop-shadow-[0_2px_8px_rgba(24,23,21,0.12)]"
+                                  }`}
+                                />
+                              </div>
+                            </div>
                           </div>
-                        );
-                      })}
+                        </div>
+                      ))}
                     </div>
 
-                    {/* Mini Incident Content */}
-                    <div className="sm:col-span-9 p-4 space-y-3">
-                      <div
-                        className={`flex items-center justify-between rounded-lg border px-3 py-2 ${
-                          isDark
-                            ? "border-[#eb6a4d]/25 bg-[#eb6a4d]/10"
-                            : "border-[#f2cbc3] bg-[#fdf1ee]"
-                        }`}
-                      >
-                        <div className="flex items-center gap-2">
-                          <XCircle className="h-3.5 w-3.5 text-[#d95338]" />
-                          <span className="text-xs font-semibold text-[#b93822]">
-                            Workflow Failed
-                          </span>
-                        </div>
-                        <span className={`font-mono text-[10px] ${subtleText}`}>
-                          #41 · 12m ago
-                        </span>
-                      </div>
-
-                      {/* Tabs */}
-                      <div className={`flex items-center gap-4 border-b text-[11px] ${borderCol}`}>
-                        {(["investigation", "logs", "details"] as const).map((t) => (
-                          <button
-                            key={t}
-                            type="button"
-                            onClick={() => setHeroTab(t)}
-                            className={`pb-1.5 capitalize border-b-2 transition-colors ${
-                              heroTab === t
-                                ? "border-[#d95338] font-medium"
-                                : `border-transparent ${subtleText}`
-                            }`}
-                          >
-                            {t}
-                          </button>
-                        ))}
-                      </div>
-
-                      {heroTab !== "logs" && (
-                        <div className={`rounded-lg border p-3 space-y-1 ${borderCol} ${subBg}`}>
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-semibold">
-                              Root Cause Identified
-                            </span>
-                            <span className="inline-flex items-center gap-1 rounded-full border border-[#cfe3d6] bg-[#eef6f1] px-2 py-0.5 font-mono text-[9.5px] text-[#286646]">
-                              Verified ✓
-                            </span>
-                          </div>
-                          <p className={`text-[11.5px] leading-relaxed ${mutedText}`}>
-                            Checkout returned HTTP 500 while{" "}
-                            <code className="font-mono">test_checkout</code> asserts 200.
-                          </p>
-                        </div>
-                      )}
-
-                      {heroTab !== "details" && (
-                        <div>
-                          <p className={`mb-1.5 font-mono text-[10px] uppercase ${subtleText}`}>
-                            Evidence
-                          </p>
-                          <div className={`rounded-lg border p-2.5 font-mono text-[10.5px] leading-5 ${borderCol} ${isDark ? "bg-[#0d0c0b]" : "bg-[#faf8f5]"}`}>
-                            {LOG_LINES.map((line) => (
-                              <div
-                                key={line.num}
-                                className={`flex gap-2.5 rounded px-1 ${
-                                  line.kind === "err"
-                                    ? isDark
-                                      ? "bg-[#d95338]/15 text-[#f28b75]"
-                                      : "bg-[#fdf1ee] text-[#b93822]"
-                                    : subtleText
-                                }`}
-                              >
-                                <span className="w-4 shrink-0 select-none opacity-60">
-                                  {line.num}
-                                </span>
-                                <span className="truncate">{line.text}</span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
+                    {/* Center Runmark Logo */}
+                    <div
+                      className={`relative z-20 flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-2xl border transition-transform duration-500 hover:scale-105 ${
+                        isDark
+                          ? "border-white/15 bg-[#191614] shadow-[0_0_50px_-10px_rgba(217,83,56,0.35)]"
+                          : "border-[#181715]/10 bg-[#141311] shadow-[0_20px_50px_-15px_rgba(217,83,56,0.35)]"
+                      }`}
+                    >
+                      <img
+                        src="/runmark%20logo.svg"
+                        alt="Runmark"
+                        className="h-14 w-14 sm:h-16 sm:w-16 object-contain"
+                      />
                     </div>
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom 3-Card Live Investigation Strip */}
+          <div
+            className={`mt-12 grid grid-cols-1 sm:grid-cols-3 rounded-2xl border overflow-hidden divide-y sm:divide-y-0 sm:divide-x ${borderCol} ${cardBg} ${
+              isDark
+                ? "divide-white/10 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)]"
+                : "divide-[#e8e4dc] shadow-[0_20px_50px_-26px_rgba(24,23,21,0.14)]"
+            }`}
+          >
+            {/* Card 1: Deployment Failed */}
+            <div className="relative flex flex-col justify-between p-5 min-h-[116px] overflow-hidden">
+              <div className="flex items-start gap-2.5">
+                <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#d95338]" />
+                <div>
+                  <p className="text-xs font-semibold">Deployment Failed</p>
+                  <p className={`mt-0.5 font-mono text-[11px] ${subtleText}`}>
+                    Vercel · 12m ago
+                  </p>
+                </div>
+              </div>
+              <svg
+                viewBox="0 0 240 44"
+                fill="none"
+                aria-hidden="true"
+                className="mt-3 h-8 w-full"
+              >
+                <path
+                  d="M0 36 C 28 36, 40 20, 66 24 C 92 28, 108 38, 134 28 C 158 18, 178 12, 204 20 C 218 24, 230 14, 240 8"
+                  stroke="#d95338"
+                  strokeWidth="1.5"
+                  strokeOpacity="0.65"
+                />
+                <path
+                  d="M0 36 C 28 36, 40 20, 66 24 C 92 28, 108 38, 134 28 C 158 18, 178 12, 204 20 C 218 24, 230 14, 240 8 L 240 44 L 0 44 Z"
+                  fill="#d95338"
+                  fillOpacity="0.08"
+                />
+              </svg>
+            </div>
+
+            {/* Card 2: Investigating */}
+            <div className="flex flex-col justify-center p-5 min-h-[116px]">
+              <div className="flex items-start gap-2.5">
+                <Loader2 className={`mt-0.5 h-4 w-4 shrink-0 animate-spin ${mutedText}`} />
+                <div>
+                  <p className="text-xs font-semibold">Investigating...</p>
+                  <p className={`mt-0.5 text-[11.5px] ${mutedText}`}>
+                    Checking logs &amp; verifying claims
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Card 3: Root Cause Found */}
+            <div className="flex flex-col justify-between p-5 min-h-[116px]">
+              <div className="flex items-start gap-2.5">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#5fb383]" />
+                <div>
+                  <p className="text-xs font-semibold">Root Cause Found</p>
+                  <p className={`mt-0.5 text-[11.5px] ${mutedText}`}>
+                    Checkout returned HTTP 500 in step &apos;test&apos;
+                  </p>
+                </div>
+              </div>
+              <div className="mt-3 flex justify-end">
+                <button
+                  type="button"
+                  onClick={enterDemo}
+                  className={`inline-flex items-center gap-1 text-[11.5px] font-medium transition-colors cursor-pointer ${
+                    isDark ? "text-[#f4f0e8] hover:text-[#eb6a4d]" : "text-[#181715] hover:text-[#d95338]"
+                  }`}
+                >
+                  View report
+                  <ArrowRight className="h-3 w-3" />
+                </button>
               </div>
             </div>
           </div>
