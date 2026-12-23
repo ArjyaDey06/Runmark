@@ -102,6 +102,13 @@ export function LandingPage() {
     }
   }, []);
 
+  useEffect(() => {
+    document.documentElement.classList.toggle("runmark-dark", isDark);
+    return () => {
+      document.documentElement.classList.remove("runmark-dark");
+    };
+  }, [isDark]);
+
   function toggleTheme() {
     setIsDark((prev) => {
       const next = !prev;

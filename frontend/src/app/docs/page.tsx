@@ -113,6 +113,13 @@ export default function DocsPage() {
   }, []);
 
   useEffect(() => {
+    document.documentElement.classList.toggle("runmark-dark", isDark);
+    return () => {
+      document.documentElement.classList.remove("runmark-dark");
+    };
+  }, [isDark]);
+
+  useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries
@@ -168,7 +175,7 @@ export default function DocsPage() {
 
   return (
     <div
-      className={`min-h-screen flex flex-col overflow-x-hidden transition-colors duration-300 ${bgPage}`}
+      className={`min-h-screen flex flex-col overflow-x-clip transition-colors duration-300 ${bgPage}`}
     >
       {/* Sticky Header */}
       <header
@@ -265,7 +272,7 @@ export default function DocsPage() {
             <p className={`text-sm sm:text-base leading-relaxed ${mutedText}`}>
               Runmark runs as a FastAPI backend, an ARQ Redis worker, and a Next.js
               console. Connect your GitHub App, Vercel, Railway, and model key in
-              about ten minutes — or explore the live demo right away.
+              about ten minutes, or explore the live demo right away.
             </p>
           </div>
         </div>
@@ -275,10 +282,10 @@ export default function DocsPage() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6 py-10 md:py-14">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           {/* Left Sticky Sidebar */}
-          <aside className="hidden lg:block lg:col-span-3">
+          <aside className="hidden lg:block lg:col-span-3 lg:sticky lg:top-24 lg:self-start">
             <nav
               aria-label="Steps"
-              className={`sticky top-24 border-l pl-4 space-y-1 ${borderCol}`}
+              className={`border-l pl-4 space-y-1 ${borderCol}`}
             >
               {STEPS.map((step) => {
                 const active = activeStep === step.id;
@@ -390,10 +397,10 @@ uvicorn app.main:app --reload --port 8000`}
               <CodeBlock
                 label="Terminal · ARQ Worker & Frontend (separate terminals)"
                 isDark={isDark}
-                code={`# Terminal 2 — investigation & ingestion worker
+                code={`# Terminal 2: investigation & ingestion worker
 cd Runmark/backend && arq app.worker.WorkerSettings
 
-# Terminal 3 — Next.js console
+# Terminal 3: Next.js console
 cd Runmark/frontend && npm install && npm run dev`}
               />
 
@@ -580,7 +587,7 @@ OLLAMA_MODEL=llama3.1:8b`}
                 </h2>
               </div>
               <p className={`text-sm leading-relaxed ${mutedText}`}>
-                Push a failing commit to a connected repository — or let a Vercel /
+                Push a failing commit to a connected repository, or let a Vercel /
                 Railway deployment fail. Runmark ingests the webhook, deduplicates by
                 delivery ID, slices the relevant error window from the job logs, and
                 runs the ARQ investigation job.

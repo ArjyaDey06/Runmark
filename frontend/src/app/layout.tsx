@@ -13,7 +13,7 @@ const serif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: "Runmark — Every red build explains itself",
+  title: "Runmark | Every red build explains itself",
   description:
     "Monitor GitHub Actions workflows, detect failures, and get evidence-backed root causes with verified log citations.",
   icons: {

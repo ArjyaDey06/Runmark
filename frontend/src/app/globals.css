@@ -18,15 +18,36 @@
     color: #faf8f5;
   }
   ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 10px;
+    height: 10px;
   }
   ::-webkit-scrollbar-track {
-    background: #faf8f5;
+    background: #f4f0e8;
   }
   ::-webkit-scrollbar-thumb {
-    background: #d8d3c8;
+    background: #d95338;
     border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #e8684e;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  html.runmark-dark ::-webkit-scrollbar-track {
+    background: #141311;
+  }
+  html.runmark-dark ::-webkit-scrollbar-thumb {
+    background: #eb6a4d;
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  html.runmark-dark ::-webkit-scrollbar-thumb:hover {
+    background: #f07b60;
+    border: 2px solid transparent;
+    background-clip: padding-box;
   }
 }
 
