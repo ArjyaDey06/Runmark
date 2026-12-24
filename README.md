@@ -187,7 +187,7 @@ Webhook ingestion returns immediately. Downloading job logs, slicing error windo
 | **API Server** | Railway | `backend/Dockerfile` (`uvicorn app.main:app`) → `https://runmark-production.up.railway.app` |
 | **ARQ Worker** | Railway | Same `backend/Dockerfile` with Start Command `python -m arq app.workers.settings.WorkerSettings` |
 | **PostgreSQL** | Supabase | `eu-west-1` (Ireland) |
-| **Redis** | Upstash | `eu-west-1` (Ireland), TLS `rediss://` URL |
+| **Redis** | Railway | Managed Redis service on Railway internal network (`${{Redis.REDIS_URL}}`) |
 
 ---
 
